@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, FolderKanban, LogOut, Menu, Receipt, Users, Settings, CreditCard, CalendarCheck, Store, Mail, FileHeart, Building2, PanelsTopLeft, HeartHandshake } from "lucide-react"
+import { LayoutDashboard, FolderKanban, LogOut, Menu, Receipt, Users, Settings, CreditCard, CalendarCheck, Store, Mail, FileHeart, PanelsTopLeft, HeartHandshake } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/contexts/auth-context"
@@ -18,7 +18,6 @@ const sidebarItems: { title: string; href: string; icon: typeof LayoutDashboard;
   { title: "Home page", href: "/admin/home", icon: PanelsTopLeft, group: "What people see" },
   { title: "Projects", href: "/admin/projects", icon: FolderKanban },
   { title: "Users", href: "/admin/users", icon: Users, group: "People" },
-  { title: "Organizations", href: "/admin/organizations", icon: Building2 },
   { title: "Dream Cards", href: "/admin/dream-cards", icon: CreditCard, group: "Dreamers" },
   { title: "Events", href: "/admin/events", icon: CalendarCheck },
   { title: "Merchants", href: "/admin/merchants", icon: Store },

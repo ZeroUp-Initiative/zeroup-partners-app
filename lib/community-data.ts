@@ -6,7 +6,7 @@ export interface PublicProfile {
   lastName: string
   photoURL: string | null
   createdAt: Date | null
-  kind: 'partner' | 'school' | 'organization'
+  kind: 'partner' | 'school'
   schoolName?: string
   schoolAddress?: string
 }

@@ -50,10 +50,4 @@ function PartnerHome() {
     <ContributeDialog project={give} open={!!give} onOpenChange={(o) => !o && setGive(null)} /><ReferNeedModal open={refer} onOpenChange={setRefer} /></div>
 }
 
-function Dashboard() {
-  const { user } = useAuth(), router = useRouter()
-  useEffect(() => { if (user?.role === 'organization') router.replace('/dashboard/organization') }, [user?.role, router])
-  if (user?.role === 'organization') return null
-  return <PartnerHome />
-}
-export default function DashboardPage() { return <ProtectedRoute><Dashboard /></ProtectedRoute> }
+export default function DashboardPage() { return <ProtectedRoute><PartnerHome /></ProtectedRoute> }

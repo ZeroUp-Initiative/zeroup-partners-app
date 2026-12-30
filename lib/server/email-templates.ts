@@ -568,57 +568,6 @@ const templates: Record<string, (data: EmailData) => { subject: string; html: st
       </div></div></body></html>
     `,
   }),
-
-  organization_invite: ({ contactName, orgName, activateUrl, hours }) => ({
-    subject: `Activate ${orgName} on ZeroUp Partners`,
-    html: `
-      <!DOCTYPE html><html><head><style>${sharedStyles}</style></head>
-      <body><div class="wrapper"><div class="container">
-        <div class="header"><h1>You're invited</h1><p>${orgName} on ZeroUp Partners</p></div>
-        <div class="body">
-          <p>Hi ${contactName || 'there'},</p>
-          <p>ZeroUp has created an organization account for <strong>${orgName}</strong>. Set your password to activate it, then you can submit projects for partners to support.</p>
-          <a href="${activateUrl}" class="btn">Activate account</a>
-          <p style="margin-top:20px">This link works once and expires in ${hours} hours. If you weren't expecting it, you can ignore this email.</p>
-        </div>
-        <div class="footer"><p>ZeroUp Partners · Building Dreams Together</p></div>
-      </div></div></body></html>
-    `,
-  }),
-
-  organization_proposal_received: ({ orgName, title }) => ({
-    subject: `New project to review: "${title}"`,
-    html: `
-      <!DOCTYPE html><html><head><style>${sharedStyles}</style></head>
-      <body><div class="wrapper"><div class="container">
-        <div class="header"><h1>New project to review</h1></div>
-        <div class="body">
-          <p><strong>${orgName}</strong> submitted a project.</p>
-          <div class="highlight"><strong>Project</strong>${title}</div>
-          <a href="${BASE_URL}/admin/organizations" class="btn">Review it</a>
-        </div>
-        <div class="footer"><p>ZeroUp Partners · Building Dreams Together</p></div>
-      </div></div></body></html>
-    `,
-  }),
-
-  organization_proposal_reviewed: ({ contactName, title, approved, notes, projectUrl }) => ({
-    subject: approved === 'true' ? `"${title}" is live` : `Update on "${title}"`,
-    html: `
-      <!DOCTYPE html><html><head><style>${sharedStyles}</style></head>
-      <body><div class="wrapper"><div class="container">
-        <div class="header"><h1>${approved === 'true' ? 'Your project is live' : 'Project not approved yet'}</h1></div>
-        <div class="body">
-          <p>Hi ${contactName || 'there'},</p>
-          <p>${approved === 'true' ? 'Partners can now see and support your project.' : 'We reviewed your project and can\'t publish it as it stands.'}</p>
-          <div class="highlight"><strong>Project</strong>${title}</div>
-          ${notes ? `<div class="highlight"><strong>Note from ZeroUp</strong>${notes}</div>` : ''}
-          <a href="${approved === 'true' ? projectUrl : `${BASE_URL}/dashboard/organization`}" class="btn">${approved === 'true' ? 'View project' : 'Open dashboard'}</a>
-        </div>
-        <div class="footer"><p>ZeroUp Partners · Building Dreams Together</p></div>
-      </div></div></body></html>
-    `,
-  }),
 }
 
 async function getActiveCustomTemplate(): Promise<{ subject: string; htmlContent: string } | null> {

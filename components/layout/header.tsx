@@ -16,8 +16,8 @@ const MORE = [['My profile', '/dashboard/profile'], ['Dreamers', '/dreamers-coin
 /** The signed-in header. White and quiet, so the one maroon button on each page is the thing people see.
     On a phone the main pages live in the bottom bar, and everything else is behind the menu button. */
 export default function Header({ title, subtitle }: HeaderProps) {
-  const { user, logout } = useAuth(), at = usePathname(), org = user?.role === 'organization'
-  const admin = user?.role === 'admin' ? [['Admin', '/admin']] : [], links = [...(org ? [['Home', '/dashboard/organization']] : PARTNER), ...admin], more = [...(org ? [['Home', '/dashboard/organization'], MORE[0]] : MORE), ...admin]
+  const { user, logout } = useAuth(), at = usePathname()
+  const admin = user?.role === 'admin' ? [['Admin', '/admin']] : [], links = [...PARTNER, ...admin], more = [...MORE, ...admin]
   return <><EmailVerificationBanner />
     <header className="sticky top-0 z-40 border-b bg-card" aria-label={`${title}, ${subtitle}`}>
       <div className="mx-auto flex max-w-[1240px] items-center gap-6 px-4 py-1.5 md:px-8 md:py-2">

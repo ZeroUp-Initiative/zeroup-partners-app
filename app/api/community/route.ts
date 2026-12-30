@@ -31,7 +31,7 @@ export async function GET() {
         lastName: u.lastName || '',
         photoURL: u.photoURL || null,
         createdAt: iso(u.createdAt),
-        kind: u.role === 'organization' ? 'organization' : u.role === 'school' ? 'school' : 'partner',
+        kind: u.role === 'school' ? 'school' : 'partner',
         ...(isSchool ? { schoolName: u.schoolName || '', schoolAddress: u.schoolAddress || '' } : {}),
       })
     })

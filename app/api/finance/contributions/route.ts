@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
       return {
         id: d.id,
         title: String(p.title || 'Untitled project').trim().slice(0, 200),
-        owner: p.ownerOrgName ? String(p.ownerOrgName).slice(0, 200) : null,
+        owner: null,
         goal: Number(p.fundingGoal) || null,
         raised: Number(p.currentFunding) || null,
         status: p.status ? String(p.status).slice(0, 40) : null,

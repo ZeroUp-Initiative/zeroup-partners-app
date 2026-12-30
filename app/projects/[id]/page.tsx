@@ -102,7 +102,7 @@ function ProjectDetailPage({ params }: { params: { id: string } }) {
           <div>
             {hasVideo ? <VideoEmbed url={project.videoUrl} className="aspect-video w-full overflow-hidden rounded-[10px]" /> : project.imageUrl && <figure className="shot"><img src={project.imageUrl} alt="" /></figure>}
             <h1>{project.title}</h1>
-            {(project.location || project.category || project.ownerOrgName) && <p className="facts" style={{ marginTop: 14 }}>{project.category && <span>{project.category}</span>}{project.location && <span>{project.location}</span>}{project.ownerOrgName && <span>By {project.ownerOrgName}, checked by ZeroUp</span>}</p>}
+            {(project.location || project.category) && <p className="facts" style={{ marginTop: 14 }}>{project.category && <span>{project.category}</span>}{project.location && <span>{project.location}</span>}</p>}
           </div>
           <aside className="fund">
             <p className="n">{naira(project.currentFunding)}</p><p>{project.fundingGoal > 0 ? `given, of ${naira(project.fundingGoal)}` : 'given'}</p>

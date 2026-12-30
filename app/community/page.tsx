@@ -20,8 +20,7 @@ function Community() {
   useEffect(() => subscribeCommunity(setData, () => setFailed(true)), [])
   const v = useMemo(() => {
     if (!data) return null
-    // Organisation accounts are not ranked beside people.
-    const people = new Map(data.profiles.map((p) => [p.id, p])), gifts = data.contributions.filter((g) => !g.userId || people.get(g.userId)?.kind !== 'organization').map((g) => ({ ...g, at: g.date ?? g.createdAt }))
+    const people = new Map(data.profiles.map((p) => [p.id, p])), gifts = data.contributions.map((g) => ({ ...g, at: g.date ?? g.createdAt }))
     const nameFor = (id: string | null, saved: string) => { const p = id ? people.get(id) : null; return `${p?.firstName ?? ''} ${p?.lastName ?? ''}`.trim() || saved || 'A partner' }
     const rank = (list: typeof gifts) => { const m = new Map<string, { id: string; name: string; photo: string | null; total: number }>(); list.forEach((g) => { if (!g.userId) return; const x = m.get(g.userId) ?? { id: g.userId, name: nameFor(g.userId, g.userFullName), photo: people.get(g.userId)?.photoURL ?? null, total: 0 }; x.total += g.amount; m.set(g.userId, x) }); return [...m.values()].sort((a, b) => b.total - a.total) }
     const months = [...new Set(gifts.flatMap((g) => g.userId && g.at ? [monthOf(g.at)] : []))].sort().reverse().slice(0, 12)

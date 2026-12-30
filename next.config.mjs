@@ -42,7 +42,9 @@ const nextConfig = {
       ...to('/dashboard/transactions', '/contributions'),
       ...to('/community', '/dashboard/recognition'),
       ...to('/admin/cases', '/admin/schools'),
-      ...to('/admin', '/admin/proposals'),
+      ...to('/admin', '/admin/proposals', '/admin/organizations'),
+      ...to('/dashboard', '/dashboard/organization'),
+      ...to('/', '/organization/activate'),
     ]
   },
   async headers() {

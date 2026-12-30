@@ -298,7 +298,7 @@ function AdminTransactionsPage() {
             toast.success(`Awarded ${Number(data.awarded).toLocaleString()} dream coins to this Dreamer`)
           } else if (data.already) {
             // Already awarded (re-approval edge case) — not an error, no toast needed.
-          } else if (data.reason && data.reason !== 'not_a_dreamer' && data.reason !== 'amount_too_small' && data.reason !== 'organization_account') {
+          } else if (data.reason && data.reason !== 'not_a_dreamer' && data.reason !== 'amount_too_small') {
             // Only surface unexpected skip reasons — the ones above are normal, expected outcomes.
             toast.error(`Dream coin award skipped: ${data.reason}`)
           }

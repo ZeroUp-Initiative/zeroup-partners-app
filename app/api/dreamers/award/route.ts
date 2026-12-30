@@ -116,24 +116,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ awarded: 0, reason: 'not_a_dreamer' })
     }
 
-    // Any approved contribution earns, whoever owns the project (ZeroUp or not),
-    // except an organization funding itself: that would mint coins for moving its own money.
-    const contributor = contributorSnap.data() as Record<string, any> | undefined
-    if (contributor?.role === 'organization') {
-      await unclaim('organization_account')
-      return NextResponse.json({ awarded: 0, reason: 'organization_account' })
-    }
-    if (p.projectId && p.projectId !== 'general') {
-      const proj = (await fdb.collection('projects').doc(String(p.projectId)).get()).data() as Record<string, any> | undefined
-      if (proj?.ownerOrgId) {
-        const org = (await fdb.collection('organizations').doc(String(proj.ownerOrgId)).get()).data() as Record<string, any> | undefined
-        const sameEmail = !!org?.email && String(contributor?.email || '').toLowerCase() === org.email
-        if (proj.ownerOrgUid === p.userId || sameEmail) {
-          await unclaim('own_project')
-          return NextResponse.json({ awarded: 0, reason: 'own_project' })
-        }
-      }
-    }
+    // Any approved contribution earns, whoever owns the project (ZeroUp or not).
     const dr = drForAmount(p.amount)
     if (dr <= 0) {
       await unclaim('amount_too_small')
