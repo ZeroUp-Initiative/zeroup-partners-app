@@ -2,7 +2,6 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Hanken_Grotesk, Caveat, Darker_Grotesque } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
-import { Suspense } from "react"
 import { Providers } from "@/components/providers"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -23,9 +22,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://partners.zeroupinitiative.org"),
-  title: "ZeroUp Partners | Stand behind a classroom",
-  description: "Good ideas for African schools stall for want of someone behind them. Partner with ZeroUp in three short steps, with no account.",
-  keywords: "partners, contributions, impact tracking, social change, ZeroUp Initiative, Bridge AI, community",
+  title: "ZeroUp Partners",
   authors: [{ name: "ZeroUp Initiative" }],
   creator: "ZeroUp Initiative",
   publisher: "ZeroUp Initiative",
@@ -39,19 +36,13 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: "Stand behind a classroom",
-    description: "Partner with ZeroUp in three short steps, with no account.",
-    url: "https://partners.zeroupinitiative.org",
     siteName: "ZeroUp Partners",
-    images: ["/images/site/poster.jpg"],
+    images: [{ url: "/images/site/share.jpg", width: 1200, height: 630, alt: "A student holds up the poster his class drew. ZeroUp Partners." }],
     type: "website",
-    locale: "en_US",
+    locale: "en_GB",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Stand behind a classroom",
-    description: "Partner with ZeroUp in three short steps, with no account.",
-    creator: "@ZeroUpInitiative",
   },
   robots: {
     index: true,
@@ -64,7 +55,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  generator: "v0.app",
 }
 
 export default function RootLayout({
@@ -77,7 +67,7 @@ export default function RootLayout({
       <head>
         {/* The live build wraps function names in __name, which the theme's inline script needs too. */}
         <script dangerouslySetInnerHTML={{ __html: 'globalThis.__name=globalThis.__name||function(f){return f}' }} />
-        <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-192x192.png" />
+        <link rel="apple-touch-icon" href="/images/zeroup-partners-logo.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="ZeroUp Partners" />
@@ -88,7 +78,7 @@ export default function RootLayout({
       <body className={`font-sans ${fonts} antialiased`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange={false}>
           <Providers>
-            <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+            {children}
           </Providers>
         </ThemeProvider>
         <Analytics />

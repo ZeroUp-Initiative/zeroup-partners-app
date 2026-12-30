@@ -1,37 +1,29 @@
 {
   "name": "ZeroUp Partners",
   "short_name": "ZeroUp",
-  "description": "Track your social impact contributions and join a community of changemakers",
-  "start_url": "/dashboard",
+  "description": "Support school projects across Africa and see what your gift did.",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0b",
-  "theme_color": "#6366f1",
-  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#f6c650",
   "scope": "/",
   "lang": "en",
-  "categories": ["finance", "social", "lifestyle"],
   "icons": [
     {
       "src": "/images/zeroup-partners-logo.png",
-      "sizes": "any",
+      "sizes": "720x720",
       "type": "image/png",
-      "purpose": "maskable any"
+      "purpose": "any"
     }
   ],
   "shortcuts": [
     {
-      "name": "Dashboard",
-      "short_name": "Dashboard",
-      "description": "View your contribution dashboard",
-      "url": "/dashboard"
+      "name": "My gifts",
+      "url": "/dashboard/transactions"
     },
     {
-      "name": "Log Contribution",
-      "short_name": "Contribute",
-      "description": "Log a new contribution",
-      "url": "/contributions"
+      "name": "Projects",
+      "url": "/projects"
     }
-  ],
-  "related_applications": [],
-  "prefer_related_applications": false
+  ]
 }

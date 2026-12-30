@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { HomeData, HomeProject } from '@/lib/fill'
+import { FAQ } from '@/lib/facts'
 import { captureRefFromUrl } from '@/lib/referral'
 import { Fills, gotten, PosterCard } from './poster'
 import { PartnerForm, type Pick } from './partner-form'
@@ -14,7 +15,6 @@ const day = (s: string) => new Date(`${s}T12:00:00Z`).toLocaleDateString('en-GB'
 const WAYS = [['Money', 'Back a project, once or every month'], ['Skills', 'Teach, design, film, write, build'], ['Mentorship', 'Guide young people and school leaders'], ['Technology', 'Devices, tools, internet access'], ['Networks', 'Open a door with an introduction'], ['Research', 'Knowledge that shapes what we do']]
 const STAGE = ['School wrote', 'We checked', 'Partners joining', 'Solved']
 const LIT = new Set([3, 9, 17, 24, 28, 36, 41, 52, 55, 63, 70, 78, 86, 94])
-const FAQ = [['Do I need an account?', 'No. Your name and one way to reach you are enough. You get a private link to follow your gift, with no password to remember.'], ['Is a small amount worth it?', 'Yes. The Other Report Card was paid for by 15 partners, many of them giving small amounts more than once.'], ['If I choose monthly, am I tied in?', 'No. It is a promise, never a debt, and you can stop at any time.'], ['Can my school, church or company partner?', 'Yes. Choose "An organisation" in the second step.'], ['How will I know it was used well?', "Each project shows what came in and what it did. Your receipt has a number you can ask us about."]]
 
 function Lead({ p, onPick, onTalk }: { p: HomeProject | null; onPick: (id: string) => void; onTalk: () => void }) {
   const lens = <img src="/images/site/lens.png" alt="The LENS Initiative: Listen, Engage, Navigate, Shape" width={600} height={362} />
@@ -42,7 +42,7 @@ export function Home({ data }: { data: HomeData }) {
     <SiteTop home />
     <main id="top">
       <section className="hero"><div className="wrap">
-        <div><div className="say"><h1>Stand behind a classroom.</h1><p className="lead">Good ideas for African schools stall for want of someone behind them. Be that someone. You don&apos;t need an account.</p></div>
+        <div><div className="say"><h1>Stand behind a classroom.</h1><p className="lead">Good ideas for African schools stall for want of someone behind them. Be that someone: support a school project with ZeroUp Initiative. You don&apos;t need an account.</p></div>
           <div className="boy"><img src="/images/site/poster.jpg" alt="A student in a white uniform and yellow tie holds up the turquoise poster his class drew" fetchPriority="high" /><small>TechChange Project, 2024</small></div></div>
         <div ref={form}><PartnerForm pick={pick} causes={causes} /></div>
       </div></section>
@@ -75,7 +75,7 @@ export function Home({ data }: { data: HomeData }) {
 
       <section className="folk"><figure><img src="/images/site/partners.jpg" loading="lazy" alt="ZeroUp partners holding their certificates at the 2025 partners' meet" /></figure><div className="wrap"><h2>You&apos;d be in good company.</h2><p className="lead">Students, young workers and friends of ZeroUp at the 2025 partners&apos; meet. Partners here aren&apos;t names on a wall. They meet.</p></div></section>
 
-      <section className="ask band"><div className="wrap"><h2>Before you decide</h2><div>{FAQ.map(([q, a], i) => <details key={q} className="q" open={!i}><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
+      <section className="ask band"><div className="wrap"><div><h2>Before you decide</h2><p className="lead" style={{ marginTop: 14 }}><a href="/about">About ZeroUp Partners</a></p></div><div>{FAQ.map(([q, a], i) => <details key={q} className="q" open={!i}><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
 
       <section className="seat"><div className="wrap"><h2 style={{ fontSize: 'clamp(3.2rem,8vw,7rem)' }}>There&apos;s a seat for you here.</h2><a className="btn" href="#partner">Partner with us</a></div><img src="/images/site/class.jpg" loading="lazy" alt="Students in a yellow classroom clapping for their facilitator" /></section>
     </main>

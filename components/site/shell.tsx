@@ -14,4 +14,4 @@ export function SiteTop({ home = false }: { home?: boolean }) {
       <summary>Menu</summary><div>{LINKS.map(([t, h]) => <a key={h} href={at + h}>{t}</a>)}<Link href="/login">Sign in</Link></div></details>
   </div></header>
 }
-export const SiteFoot = () => <footer><div className="wrap"><p>ZeroUp Partners, part of <a href="https://zeroupinitiative.org">ZeroUp Initiative</a></p><p><a href="/#way">Where money goes</a><a href="/#more">Other ways to help</a><a href="/#schools">For schools</a><a href="/login">Sign in</a></p></div></footer>
+export const SiteFoot = () => <footer><div className="wrap"><p>ZeroUp Partners, part of <a href="https://zeroupinitiative.org">ZeroUp Initiative</a></p><p><a href="/about">About</a><a href="/projects">Projects</a><a href="/support-a-school">Support a school</a><a href="/for-schools">For schools</a><a href="/for-companies">For companies</a><a href="/login">Sign in</a></p></div></footer>

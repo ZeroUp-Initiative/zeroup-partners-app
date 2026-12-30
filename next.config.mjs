@@ -35,6 +35,8 @@ const nextConfig = {
   async redirects() {
     const to = (destination, ...sources) => sources.map((source) => ({ source, destination, permanent: false }))
     return [
+      // The old address still answers Finance (/api). People and search engines are sent to the real one.
+      { source: '/:path((?!api/|_next/).*)', has: [{ type: 'host', value: 'zeroup-partners-app.bridegai.workers.dev' }], destination: 'https://partners.zeroupinitiative.org/:path', permanent: true },
       // The Cloudflare adapter cannot compile a relative '/?...' destination, so this one is a full address.
       ...to('https://partners.zeroupinitiative.org/?school=1', '/schools', '/dashboard/my-cases'),
       ...to('/', '/bridge-ai', '/resources', '/analytics'),
@@ -49,6 +51,9 @@ const nextConfig = {
   },
   async headers() {
     return [
+      // Signed-in and one-person pages never belong in search results.
+      ...['/admin/:path*', '/dashboard/:path*', '/auth/:path*', '/dreamer/:path*', '/merchant/:path*', '/track', '/badges', '/notifications', '/community', '/dreamers-coin', '/forgot-password', '/verify-email']
+        .map((source) => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] })),
       {
         source: '/(.*)',
         headers: [
