@@ -74,6 +74,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${fonts} antialiased`}>
       <head>
+        {/* The live build wraps function names in __name, which the theme's inline script needs too. */}
+        <script dangerouslySetInnerHTML={{ __html: 'globalThis.__name=globalThis.__name||function(f){return f}' }} />
         <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-192x192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />

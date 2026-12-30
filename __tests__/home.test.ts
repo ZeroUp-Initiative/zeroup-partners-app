@@ -1,7 +1,7 @@
 /** @jest-environment node */
 jest.mock('server-only', () => ({}))
 jest.mock('@/lib/firebase/admin', () => ({ getAdminDb: () => null }))
-import { arrange } from '@/lib/server/home'
+import { arrange, short } from '@/lib/server/home'
 
 const now = Date.UTC(2027, 1, 10, 12)
 const poster = (x: object = {}) => ({ show: true, line: 'A line', kind: 'bags', count: 300, color: 'teal', ...x })
@@ -25,4 +25,8 @@ test('a letter shows only when agreed, checked, and never when private', () => {
   const shown = (x: object) => arrange([], [], [{ ...c, ...x }], now).letters.length
   expect(shown({})).toBe(1)
   for (const x of [{ isPrivate: true }, { share: 'no' }, { status: 'submitted' }, { letter: { ...letter, state: 'asked' } }, { letter: { ...letter, state: 'changes' } }, { letter: null }]) expect(shown(x)).toBe(0)
+})
+test('a long description never stops inside a word', () => {
+  expect(short('one two three four', 9)).toBe('one two…'); expect(short('short')).toBe('short')
+  expect(short(`${'word '.repeat(12).trim()}. ${'more '.repeat(30)}`)).toBe(`${'word '.repeat(12).trim()}.`)
 })
