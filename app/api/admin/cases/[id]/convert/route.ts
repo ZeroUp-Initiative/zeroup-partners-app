@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyAdmin } from '@/lib/auth/verify-admin'
 import { getAdminDb } from '@/lib/firebase/admin'
+import { notPublic } from '@/lib/cases'
 
 // Converts a verified Education Case into a public Project, atomically:
 // creates the project (carrying caseId back to the source case) and flips
@@ -42,9 +43,8 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       const caseSnap = await tx.get(caseRef)
       if (!caseSnap.exists) throw new Error('Case not found.')
       const caseData = caseSnap.data() as Record<string, any>
-      if (caseData.status !== 'verified') {
-        throw new Error('Only a verified case can be converted into a project.')
-      }
+      const why = notPublic(caseData as any)
+      if (why) throw new Error(why)
       if (caseData.isPrivate) throw new Error('This case is private and cannot become a public project.')
       if (caseData.source === 'letter' && caseData.share !== 'yes' && `${title} ${description} ${story || ''}`.toLowerCase().includes(String(caseData.schoolName).toLowerCase())) {
         throw new Error('This school asked us not to use its name. Please take it out first.')
@@ -70,6 +70,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
         story: story || '',
         videoUrl: videoUrl || '',
         gallery: gallery || [],
+        imageUrl: Array.isArray(gallery) && typeof gallery[0] === 'string' ? gallery[0] : '',
         timeline: timeline || [],
         budgetPhases: budgetPhases || [],
         createdAt: new Date(),
@@ -78,6 +79,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       tx.update(caseRef, {
         status: 'published',
         projectId: projectRef.id,
+        log: [...(caseData.log ?? []).map((l: any) => ({ ...l, at: l.at?.toDate?.() ?? new Date(l.at) })), { at: new Date(), by: 'ZeroUp', what: `opened the project, goal ₦${Number(fundingGoal).toLocaleString('en-NG')}` }],
         updatedAt: new Date(),
       })
     })

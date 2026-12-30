@@ -249,6 +249,15 @@ export interface EducationCase {
   isPrivate?: boolean
   letter?: { title: string; who: string; say: string; ask: string; state: "asked" | "approved" | "changes" } | null
   messages?: { from: "school" | "zeroup"; text: string; at: any }[]
+  /** Who wrote: the school itself, or a parent, teacher, student or neighbour. */
+  from?: import('./cases').From
+  // The steps ZeroUp takes, see lib/cases.ts
+  handler?: { id: string; name: string }
+  calls?: { at: any; by: string; who: string; text: string }[]
+  /** Each check that is done, with the name of who ticked it. */
+  checks?: Partial<Record<import('./cases').Check, string>>
+  delivered?: { at: any; by: string; text: string }
+  log?: { at: any; by: string; what: string }[]
   createdAt: any
   updatedAt?: any
   reviewedAt?: any

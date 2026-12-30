@@ -31,13 +31,14 @@ export function ConvertCaseModal({ educationCase, onOpenChange, onConverted }: C
 
   useEffect(() => {
     if (!educationCase) return
-    setTitle(educationCase.title)
-    setDescription(educationCase.narrative)
+    // Start from the words they agreed to, never from the private letter.
+    setTitle(educationCase.letter?.title || educationCase.title)
+    setDescription(educationCase.letter?.say || '')
     setFundingGoal(String(educationCase.estimatedCost))
-    setLocation('')
+    setLocation(educationCase.state || '')
     setOwnedByZeroUp(true)
     setRich({
-      story: educationCase.narrative,
+      story: '',
       videoUrl: '',
       // Admin explicitly curates the public gallery — never auto-copied,
       // especially for an anonymized case where nothing beneficiary-
@@ -81,9 +82,9 @@ export function ConvertCaseModal({ educationCase, onOpenChange, onConverted }: C
         }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'Conversion failed.')
+      if (!res.ok) throw new Error(data.error || 'That was not saved.')
 
-      toast.success('Case converted and published as a live project!')
+      toast.success('The project is open.')
       onConverted(data.projectId)
     } catch (err: any) {
       setError(err.message || 'Something went wrong.')
@@ -96,9 +97,9 @@ export function ConvertCaseModal({ educationCase, onOpenChange, onConverted }: C
     <Dialog open={educationCase !== null} onOpenChange={(o) => !o && onOpenChange(false)}>
       <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Convert to Project</DialogTitle>
+          <DialogTitle>Make it a project</DialogTitle>
           <DialogDescription>
-            Curate what goes public before this case becomes a live, fundable project. Nothing from the case's evidence is auto-published — add what you've chosen below.
+            Read every word before it goes public. The photos they sent stay private: add only the ones you want people to see.
           </DialogDescription>
         </DialogHeader>
 
@@ -138,7 +139,7 @@ export function ConvertCaseModal({ educationCase, onOpenChange, onConverted }: C
         <div className="flex justify-end gap-2 pt-4 border-t">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
           <Button onClick={handleSubmit} disabled={isSubmitting}>
-            {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Publishing…</> : <><Rocket className="w-4 h-4 mr-2" /> Publish as Project</>}
+            {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Publishing…</> : <><Rocket className="w-4 h-4 mr-2" /> Open the project</>}
           </Button>
         </div>
       </DialogContent>

@@ -410,6 +410,22 @@ const templates: Record<string, (data: EmailData) => { subject: string; html: st
     `,
   }),
 
+  case_update: ({ contactName, message, trackUrl }) => ({
+    subject: 'ZeroUp has written to you',
+    html: `
+      <!DOCTYPE html><html><head><style>${sharedStyles}</style></head>
+      <body><div class="wrapper"><div class="container">
+        <div class="header"><h1>An update on your letter</h1></div>
+        <div class="body">
+          <p>Hi ${contactName ?? 'there'},</p>
+          <div class="highlight">${message ?? ''}</div>
+          <a href="${trackUrl}" class="btn">Open your private page</a>
+          <p style="margin-top:20px">You can read everything and write back there. Please keep this link to yourself.</p>
+        </div>
+        <div class="footer">ZeroUp Initiative</div>
+      </div></div></body></html>`,
+  }),
+
   case_needs_info: ({ contactName, schoolName, caseTitle, notes }) => ({
     subject: `More Info Needed — "${caseTitle}"`,
     html: `

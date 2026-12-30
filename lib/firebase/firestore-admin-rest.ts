@@ -355,11 +355,13 @@ export async function runTransaction<T>(fn: (tx: Transaction) => Promise<T>): Pr
   const writes: unknown[] = []
   const tx: Transaction = {
     get: async (ref) => {
-      const res = await freshFetch(`${base()}/${ref.path}?transaction=${encodeURIComponent(transaction)}`, { headers })
-      if (res.status === 404) return new DocSnapshot(ref.id, undefined, false)
+      // batchGet and not a plain GET: the test database never answers a GET inside a transaction.
+      const name = `${docsPrefix()}/${ref.path}`
+      const res = await freshFetch(`${base()}:batchGet`, { method: 'POST', headers, body: JSON.stringify({ documents: [name], transaction }) })
       if (!res.ok) throw new Error(`Firestore transaction get failed (${res.status}): ${await res.text()}`)
-      const json = await res.json()
-      return new DocSnapshot(ref.id, decodeFields(json.fields ?? {}), true)
+      const found = ((await res.json()) as { found?: { fields?: Record<string, unknown> }; missing?: string }[]).find((x) => x.found || x.missing)
+      if (!found) throw new Error('Firestore transaction get gave no answer')
+      return found.found ? new DocSnapshot(ref.id, decodeFields((found.found.fields ?? {}) as any), true) : new DocSnapshot(ref.id, undefined, false)
     },
     set: (ref, data) => {
       writes.push({ update: { name: `${docsPrefix()}/${ref.path}`, fields: encodeFields(data) } })

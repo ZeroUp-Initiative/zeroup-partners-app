@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 const sidebarItems: { title: string; href: string; icon: typeof LayoutDashboard; group?: string }[] = [
   { title: "Overview", href: "/admin", icon: LayoutDashboard },
   { title: "Gifts", href: "/admin/transactions", icon: Receipt },
-  { title: "School cases", href: "/admin/cases", icon: FileHeart },
+  { title: "Letters", href: "/admin/cases", icon: FileHeart },
   { title: "Offers to help", href: "/admin/offers", icon: HeartHandshake },
   { title: "Home page", href: "/admin/home", icon: PanelsTopLeft, group: "What people see" },
   { title: "Projects", href: "/admin/projects", icon: FolderKanban },
@@ -26,7 +26,7 @@ const sidebarItems: { title: string; href: string; icon: typeof LayoutDashboard;
   { title: "Settings", href: "/admin/settings", icon: Settings },
 ]
 
-const DAILY = [["Gifts", "/admin/transactions", Receipt], ["Schools", "/admin/cases", FileHeart], ["Offers", "/admin/offers", HeartHandshake], ["Home page", "/admin/home", PanelsTopLeft]] as const
+const DAILY = [["Gifts", "/admin/transactions", Receipt], ["Letters", "/admin/cases", FileHeart], ["Offers", "/admin/offers", HeartHandshake], ["Home page", "/admin/home", PanelsTopLeft]] as const
 
 export function AdminSidebar() {
   const pathname = usePathname()
