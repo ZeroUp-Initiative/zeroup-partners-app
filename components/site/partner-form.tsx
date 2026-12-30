@@ -21,7 +21,8 @@ export function PartnerForm({ pick, causes }: { pick: Pick; causes: { id: string
   const causeName = cause === 'general' ? "Where it's needed most" : causes.find((c) => c.id === cause)?.title ?? "Where it's needed most"
 
   useEffect(() => { if (pick.n) { setWay(pick.way); setCause(pick.cause); setStep(1); setErr(''); moved.current = true } }, [pick])
-  useEffect(() => { if (moved.current) top.current?.focus({ preventScroll: true }) }, [step, way])
+  // On a phone the next step can start above the screen, so bring its heading back into view.
+  useEffect(() => { if (!moved.current) return; const t = top.current; t?.focus({ preventScroll: true }); if (t && (t.getBoundingClientRect().top < 70 || t.getBoundingClientRect().top > innerHeight * 0.7)) t.closest('form')?.scrollIntoView({ block: 'start' }) }, [step, way])
   useEffect(() => { if (step === 3 && money && !bank) fetch('/api/settings/payment').then((r) => r.json()).then((b) => setBank(b?.accountNumber ? b : 'none')).catch(() => setBank('none')) }, [step, money, bank])
   const copy = (t: string, what: string) => navigator.clipboard?.writeText(t).then(() => { setCopied(what); setTimeout(() => setCopied(''), 2500) }, () => {})
 

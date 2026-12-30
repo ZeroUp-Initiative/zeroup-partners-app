@@ -89,7 +89,7 @@ describe('LogContributionModal', () => {
     fireEvent.click(screen.getByText('Open Modal'))
     
     await waitFor(() => {
-      expect(screen.getByText(/Log Your Contribution/i)).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Partner now' })).toBeInTheDocument()
     })
   })
 
@@ -108,7 +108,7 @@ describe('LogContributionModal', () => {
     })
   })
 
-  it('shows amount input field when opened', async () => {
+  it('asks for an amount when another amount is chosen', async () => {
     render(
       <LogContributionModal onSuccess={mockOnSuccess}>
         <button>Open Modal</button>
@@ -118,7 +118,9 @@ describe('LogContributionModal', () => {
     fireEvent.click(screen.getByText('Open Modal'))
     
     await waitFor(() => {
-      expect(screen.getByLabelText(/Amount/i)).toBeInTheDocument()
+      expect(screen.getByLabelText('Another amount')).toBeInTheDocument()
     })
+    fireEvent.click(screen.getByLabelText('Another amount'))
+    expect(screen.getByLabelText('Amount in naira')).toBeInTheDocument()
   })
 })

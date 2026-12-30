@@ -129,7 +129,7 @@ const templates: Record<string, (data: EmailData) => { subject: string; html: st
           ${description ? `<div class="highlight"><strong>Description</strong>${description}</div>` : ''}
           ${date ? `<div class="highlight"><strong>Date</strong>${date}</div>` : ''}
           <p>If you have any questions about your contribution, please don't hesitate to reach out.</p>
-          <a href="${BASE_URL}/contributions" class="btn">View My Contributions</a>
+          <a href="${BASE_URL}/dashboard/transactions" class="btn">View My Contributions</a>
         </div>
         <div class="footer"><p>ZeroUp Partners · Building Dreams Together</p></div>
       </div></div></body></html>
@@ -364,7 +364,7 @@ const templates: Record<string, (data: EmailData) => { subject: string; html: st
             <strong>Contact</strong>
             ${contactName || 'Unknown'} ${contactEmail ? `(${contactEmail})` : ''}
           </div>
-          <a href="${BASE_URL}/admin/schools" class="btn">Review in Admin Panel</a>
+          <a href="${BASE_URL}/admin/cases" class="btn">Review in Admin Panel</a>
         </div>
         <div class="footer"><p>ZeroUp Partners · Admin Notification</p></div>
       </div></div></body></html>
@@ -383,7 +383,7 @@ const templates: Record<string, (data: EmailData) => { subject: string; html: st
         <div class="body">
           <p>Hi ${contactName ?? 'there'},</p>
           <p>Great news — <strong>${schoolName}</strong> has been approved as a ZeroUp partner school. You can now submit Education Cases for students and needs at your school, and our team will work to find partners to support them.</p>
-          <a href="${BASE_URL}/dashboard/my-cases" class="btn">Submit Your First Case</a>
+          <a href="${BASE_URL}/dashboard" class="btn">Submit Your First Case</a>
         </div>
         <div class="footer"><p>ZeroUp Partners · Building Dreams Together</p></div>
       </div></div></body></html>
@@ -427,7 +427,7 @@ const templates: Record<string, (data: EmailData) => { subject: string; html: st
             ${caseTitle}
           </div>
           ${notes ? `<div class="highlight"><strong>What we need</strong>${notes}</div>` : ''}
-          <a href="${BASE_URL}/dashboard/my-cases" class="btn">Update Your Case</a>
+          <a href="${BASE_URL}/dashboard" class="btn">Update Your Case</a>
         </div>
         <div class="footer"><p>ZeroUp Partners · Building Dreams Together</p></div>
       </div></div></body></html>
@@ -546,7 +546,7 @@ const templates: Record<string, (data: EmailData) => { subject: string; html: st
             ${caseTitle}
           </div>
           ${notes ? `<div class="highlight"><strong>Reason</strong>${notes}</div>` : ''}
-          <a href="${BASE_URL}/dashboard/my-cases" class="btn">Go to My Cases</a>
+          <a href="${BASE_URL}/dashboard" class="btn">Go to My Cases</a>
         </div>
         <div class="footer"><p>ZeroUp Partners · Building Dreams Together</p></div>
       </div></div></body></html>

@@ -2,18 +2,31 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/** On a phone each row becomes a small block, and every value carries its column's name. */
 const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
-      {...props}
-    />
-  </div>
-))
+>(({ className, ...props }, ref) => {
+  const own = React.useRef<HTMLTableElement | null>(null)
+  React.useEffect(() => {
+    const t = own.current
+    if (!t) return
+    const names = Array.from(t.tHead?.rows[0]?.cells ?? [], (c) => c.textContent?.trim() ?? "")
+    for (const row of Array.from(t.tBodies[0]?.rows ?? [])) Array.from(row.cells).forEach((c, i) => {
+      if (c.colSpan === 1 && names[i]) c.dataset.label = names[i]
+      c.toggleAttribute("data-none", /^(-|—|N\/A)?$/.test(c.textContent?.trim() ?? "") && !c.querySelector("button, a, img, svg, input"))
+    })
+  })
+  return (
+    <div className="relative w-full overflow-auto">
+      <table
+        ref={(n) => { own.current = n; if (typeof ref === "function") ref(n); else if (ref) ref.current = n }}
+        className={cn("stacked w-full caption-bottom text-sm", className)}
+        {...props}
+      />
+    </div>
+  )
+})
 Table.displayName = "Table"
 
 const TableHeader = React.forwardRef<

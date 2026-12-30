@@ -14,7 +14,6 @@ import { ContributeDialog } from '@/components/projects/contribute-dialog'
 import { DreamerDashboardCard } from '@/components/dreamers/dreamer-dashboard-card'
 import { PartnerFlierModal } from '@/components/partner-flier-card'
 import { ReferNeedModal } from '@/components/referrals/refer-need-modal'
-import { SchoolDashboardOverview } from '@/components/dashboard/school-dashboard-overview'
 import { Fills, gotten, PosterCard, posterOf } from '@/components/site/poster'
 import '@/components/site/site.css'
 
@@ -38,7 +37,7 @@ function PartnerHome() {
         <div className="foot"><LogContributionModal><button className="btn" type="button">Partner now</button></LogContributionModal><Link className="link" href="/projects">See every project</Link></div></div>
         <img src="/images/site/class.jpg" alt="Students in a yellow classroom clapping" /></section>
 
-      {mine.length > 0 && <section className="block"><h2>What you&apos;re behind</h2><ul className="mine">{mine.map(({ p, n }) => { const l = posterOf(p); return <li key={p.id}><Link href={`/projects/${p.id}`}><div className="pic"><Fills p={l} lit="#d99a0b" /></div><div><h3>{p.title}</h3><p>{p.status === 'open' ? gotten(l) : <span className="pen">Fully funded.</span>}</p><p><b>{naira(n)}</b> from you</p>{p.outcomeNote && <p>There is news about what it did.</p>}</div></Link></li> })}</ul></section>}
+      {mine.length > 0 && <section className="block"><h2>What you&apos;re behind</h2><ul className="mine">{mine.map(({ p, n }) => { const l = posterOf(p); return <li key={p.id}><Link href={`/projects/${p.id}`}><div className={l.kind === 'naira' ? 'pic money' : 'pic'}><Fills p={l} lit="#d99a0b" /></div><div><h3>{p.title}</h3><p>{p.status === 'open' ? gotten(l) : <span className="pen">Fully funded.</span>}</p><p><b>{naira(n)}</b> from you</p>{p.outcomeNote && <p>There is news about what it did.</p>}</div></Link></li> })}</ul></section>}
 
       {open.length > 0 && <section className="block"><h2>Waiting for someone</h2><div className="posters">{open.map((p) => <PosterCard key={p.id} p={posterOf(p)} onPick={() => setGive(p)} />)}</div></section>}
 
@@ -55,6 +54,6 @@ function Dashboard() {
   const { user } = useAuth(), router = useRouter()
   useEffect(() => { if (user?.role === 'organization') router.replace('/dashboard/organization') }, [user?.role, router])
   if (user?.role === 'organization') return null
-  return user?.role === 'school' ? <SchoolDashboardOverview user={user as any} /> : <PartnerHome />
+  return <PartnerHome />
 }
 export default function DashboardPage() { return <ProtectedRoute><Dashboard /></ProtectedRoute> }

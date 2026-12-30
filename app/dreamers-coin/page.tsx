@@ -2,12 +2,12 @@
 
 import ProtectedRoute from "@/components/auth/protected-route"
 import { auth } from "@/lib/firebase/client"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { CoinDropAnimation } from "@/components/coin-drop-animation"
 import { SlotMachineCounter } from "@/components/slot-machine-counter"
 import { LinkDreamerCard } from "@/components/dreamers/link-dreamer-card"
 import { DreamCard } from "@/components/dreamers/dream-card"
 import { getEffectiveTierStatus, resolveTierStyle, DEFAULT_DREAM_TIERS, type DreamTierConfig } from "@/lib/dreamers/tiers"
+import Header from "@/components/layout/header"
 import toast from "react-hot-toast"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -22,8 +22,6 @@ import {
   TrendingUp, Wallet, ShoppingBag, ArrowLeft, Loader2, Check, Lock, Copy, Share2, Heart, Gift,
 } from "lucide-react"
 import Link from "next/link"
-import Image from "next/image"
-import { motion } from "framer-motion"
 import { useState, useEffect, useCallback } from "react"
 
 interface DreamerData {
@@ -62,9 +60,6 @@ function DreamersCoinContent() {
   const [tiers, setTiers] = useState<DreamTierConfig[]>(DEFAULT_DREAM_TIERS)
   const [refCopied, setRefCopied] = useState(false)
   const [merchants, setMerchants] = useState<{ id: string; name: string; category: string; location: string; description: string; discount: string; minTierId: string }[]>([])
-  const [proposals, setProposals] = useState<{ id: string; title: string; description: string; voteCount: number }[]>([])
-  const [myVotes, setMyVotes] = useState<string[]>([])
-  const [votingId, setVotingId] = useState<string | null>(null)
   const [upgradingId, setUpgradingId] = useState<string | null>(null)
   const [previewTierId, setPreviewTierId] = useState<string | null>(null)
   const [activeTierId, setActiveTierId] = useState<string | null>(null)
@@ -98,37 +93,6 @@ function DreamersCoinContent() {
       toast.error("Something went wrong")
     } finally {
       setSponsoring(false)
-    }
-  }
-
-  useEffect(() => {
-    if (!data?.linked) return
-    ;(async () => {
-      const idToken = await auth?.currentUser?.getIdToken().catch(() => null)
-      const res = await fetch("/api/proposals", { headers: idToken ? { Authorization: `Bearer ${idToken}` } : {} })
-      const d = await res.json()
-      setProposals(d.proposals || [])
-      setMyVotes(d.myVotes || [])
-    })().catch(() => {})
-  }, [data?.linked])
-
-  const toggleVote = async (proposalId: string) => {
-    setVotingId(proposalId)
-    try {
-      const idToken = await auth?.currentUser?.getIdToken()
-      const res = await fetch("/api/proposals/vote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
-        body: JSON.stringify({ proposalId }),
-      })
-      const d = await res.json()
-      if (!res.ok) return
-      setMyVotes((prev) => (d.voted ? [...prev, proposalId] : prev.filter((x) => x !== proposalId)))
-      setProposals((prev) =>
-        prev.map((p) => (p.id === proposalId ? { ...p, voteCount: d.voteCount } : p)).sort((a, b) => b.voteCount - a.voteCount),
-      )
-    } finally {
-      setVotingId(null)
     }
   }
 
@@ -191,137 +155,43 @@ function DreamersCoinContent() {
     }
   }, [data?.linked])
 
-  const logout = async () => { await auth?.signOut() }
-
   const me = data?.me
   const initials = (me?.firstName || me?.username || "D").charAt(0).toUpperCase()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 relative overflow-hidden">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/10 rounded-full blur-3xl animate-float" />
-        <div className="absolute top-3/4 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-3xl animate-float-delayed" />
-      </div>
-
+    <div className="min-h-screen bg-editorial-cream">
       {me && <CoinDropAnimation isActive={showCoinDrop} coinCount={me.balance} />}
-
-      {/* Header */}
-      <header className="glass-card border-b border-border/50 sticky top-0 z-50 backdrop-blur-xl">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard">
-              <div className="relative w-12 h-12 cursor-pointer">
-                <Image src="/images/zeroup-partners-logo.png" alt="ZeroUp Partners" fill className="object-contain" />
-              </div>
-            </Link>
-            <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-bold text-foreground truncate">Dreamers Coin</h1>
-              <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">Your rewards wallet</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-            <ThemeToggle />
-            <Button variant="outline" size="sm" onClick={logout} className="min-h-[36px] bg-transparent">
-              <LogOut className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Logout</span>
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="container mx-auto px-4 py-8 relative z-10">
-        <div className="mb-6">
-          <Link href="/dashboard" className="inline-flex items-center min-h-[44px] py-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard
-          </Link>
-        </div>
-
+      <Header title="Dreamers" subtitle="Dream Coins and your Dream Card" />
+      <main className="mx-auto max-w-[880px] px-4 py-6 md:py-12">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3 text-muted-foreground">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
             <p>Loading your Dreamer wallet…</p>
           </div>
         ) : !data?.linked ? (
-          <div className="py-12 space-y-8">
-            <div className="text-center space-y-2 max-w-lg mx-auto">
-              <h2 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                Welcome, Dreamer
-              </h2>
-              <p className="text-muted-foreground">
-                The dream coins you earn in Dreamer Dash live here too. Connect your account to see your balance, streak, and rewards.
-              </p>
+          <div className="space-y-6">
+            <div className="max-w-xl space-y-3">
+              <h1 className="font-display text-5xl font-extrabold leading-[0.9] md:text-6xl">For Dreamers.</h1>
+              <p className="text-lg">In the Dreamers Community? Connect your Dreamer Dash account. You earn 100 Dream Coins for every ₦1,000 you give here, and you get your Dream Card.</p>
             </div>
             <LinkDreamerCard onLinked={load} />
           </div>
         ) : (
-          <motion.div className="space-y-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <div className="space-y-1">
-              <h2 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                {me?.firstName ? `${me.firstName}'s` : "Your"} Dreamers Coin Wallet
-              </h2>
-              <p className="text-muted-foreground">Your dream coins live here on the Partners app too. Earn them by being an active member in Dreamer Dash and by partnering with ZeroUp — and climb Dream Card tiers as you go.</p>
-            </div>
-
-            {/* Wallet stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <Card className="md:col-span-2 glass-card bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/20">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="flex items-center gap-2"><Wallet className="w-5 h-5" /> Your Wallet</CardTitle>
-                      <CardDescription>Current balance and rank</CardDescription>
-                    </div>
-                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                      {getRankIcon(me?.rank || 0)}<span>Rank #{me?.rank}</span>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
-                      <Coins className="w-6 h-6 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-3xl font-bold"><SlotMachineCounter value={me?.balance || 0} duration={2} className="text-3xl font-bold" /></p>
-                      <p className="text-sm text-muted-foreground">Dream Coins (DR)</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="glass-card">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Total Earned</CardTitle>
-                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold"><SlotMachineCounter value={me?.totalEarned || 0} duration={1.5} /></div>
-                  <p className="text-xs text-muted-foreground">All-time DR earned</p>
-                </CardContent>
-              </Card>
-
-              <Card className="glass-card">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Streak</CardTitle>
-                  <Flame className="h-4 w-4 text-orange-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold flex items-baseline gap-1">
-                    <SlotMachineCounter value={me?.streak || 0} duration={1.5} />
-                    <span className="text-sm font-normal text-muted-foreground">days</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Keep showing up to grow it</p>
-                </CardContent>
-              </Card>
-            </div>
+          <div className="space-y-6">
+            <section className="rounded-[10px] bg-editorial-navy p-5 text-white md:p-9">
+              <p>{me?.firstName ? `${me.firstName}'s Dream Coins` : "Your Dream Coins"}</p>
+              <p className="mt-1 font-display text-6xl font-extrabold leading-none text-wall md:text-7xl"><SlotMachineCounter value={me?.balance || 0} duration={2} /></p>
+              <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-white/25 pt-4">
+                {[["Your place", `#${me?.rank ?? "-"}`], ["All time", (me?.totalEarned || 0).toLocaleString()], ["Streak", `${me?.streak || 0} days`]].map(([k, v]) => <div key={k}><dt className="text-sm text-white/80">{k}</dt><dd className="text-lg font-bold">{v}</dd></div>)}
+              </dl>
+            </section>
 
             {/* Tabs */}
             <Tabs defaultValue="card" className="space-y-6">
-              <TabsList className="grid w-full grid-cols-4 h-auto p-1 glass-card">
-                <TabsTrigger value="card" className="py-2.5 min-h-[40px] text-xs sm:text-sm">Card</TabsTrigger>
-                <TabsTrigger value="vote" className="py-2.5 min-h-[40px] text-xs sm:text-sm">Vote</TabsTrigger>
-                <TabsTrigger value="leaderboard" className="py-2.5 min-h-[40px] text-xs sm:text-sm">Top</TabsTrigger>
-                <TabsTrigger value="history" className="py-2.5 min-h-[40px] text-xs sm:text-sm">History</TabsTrigger>
+              <TabsList className="grid h-auto w-full grid-cols-3 p-1">
+                <TabsTrigger value="card" className="min-h-[44px] text-[15px]">My card</TabsTrigger>
+                <TabsTrigger value="leaderboard" className="min-h-[44px] text-[15px]">Top Dreamers</TabsTrigger>
+                <TabsTrigger value="history" className="min-h-[44px] text-[15px]">History</TabsTrigger>
               </TabsList>
 
               <TabsContent value="card" className="space-y-6">
@@ -338,11 +208,11 @@ function DreamersCoinContent() {
                   const qrValue = `${origin}/dreamer/${me?.dreamerId || ""}`
                   return (
                     <div className="space-y-6">
-                      <Card className="glass-card">
+                      <Card className="border-0 shadow-none">
                         <CardHeader>
                           <CardTitle>Your Dream Card</CardTitle>
                           <CardDescription>
-                            Earn dream coins as a ZeroUp partner. The more you partner directly with ZeroUp, the higher your Dream Card tier — download your card to print and carry it.
+                            The more you give, the higher your card goes. Download it to print and carry.
                           </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -364,10 +234,10 @@ function DreamersCoinContent() {
                         </CardContent>
                       </Card>
 
-                      <Card className="glass-card">
+                      <Card className="border-0 shadow-none">
                         <CardHeader>
                           <CardTitle className="flex items-center gap-2"><Share2 className="w-4 h-4" /> Partner through me</CardTitle>
-                          <CardDescription>Share your link. When someone partners with ZeroUp through it, you earn referral dream coins (50 DR per ₦1,000).</CardDescription>
+                          <CardDescription>Share your link. You earn 50 Dream Coins for every ₦1,000 someone gives through it.</CardDescription>
                         </CardHeader>
                         <CardContent>
                           <div className="flex gap-2 items-center">
@@ -375,7 +245,7 @@ function DreamersCoinContent() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-9 w-9 min-h-[36px] min-w-[36px] p-0 flex items-center justify-center shrink-0"
+                              className="h-11 w-11 p-0 flex items-center justify-center shrink-0"
                               aria-label="Copy referral link"
                               onClick={() => {
                                 navigator.clipboard.writeText(`${origin}/?ref=${me?.dreamerId || ""}`)
@@ -389,9 +259,9 @@ function DreamersCoinContent() {
                         </CardContent>
                       </Card>
 
-                      <Card className="glass-card">
+                      <Card className="border-0 shadow-none">
                         <CardHeader>
-                          <CardTitle>{status.current ? status.current.cardName : "Not yet a card holder"}</CardTitle>
+                          <CardTitle>{status.current ? `${status.current.name} Dream Card` : "Not yet a card holder"}</CardTitle>
                           <CardDescription>You've partnered ₦{partnered.toLocaleString()} with ZeroUp so far.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -419,7 +289,7 @@ function DreamersCoinContent() {
                                 >
                                   <div className="h-8 rounded-md mb-2" style={{ background: resolveTierStyle(t.style).gradient }} />
                                   <p className="text-xs font-semibold">{t.name}</p>
-                                  <p className="text-[10px] text-muted-foreground">₦{t.min.toLocaleString()}+</p>
+                                  <p className="text-[13px] text-muted-foreground">₦{t.min.toLocaleString()}+</p>
                                 </button>
                               )
                             })}
@@ -431,11 +301,7 @@ function DreamersCoinContent() {
                       </Card>
 
                       {upgradable.length > 0 && (
-                        <Card className="glass-card">
-                          <CardHeader>
-                            <CardTitle>Upgrade with dream coins</CardTitle>
-                            <CardDescription>Use your DR to upgrade your card now instead of waiting to partner more. Balance: {balance.toLocaleString()} DR.</CardDescription>
-                          </CardHeader>
+                        <details className="group rounded-xl bg-card px-4 py-2 md:px-6"><summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">Upgrade with Dream Coins<span aria-hidden="true" className="text-2xl font-normal group-open:rotate-45">+</span></summary><div className="space-y-4 pt-2"><p className="text-sm text-muted-foreground">Use your DR to upgrade your card now instead of waiting to partner more. Balance: {balance.toLocaleString()} DR.</p>
                           <CardContent className="space-y-3">
                             {upgradable.map((t) => {
                               const afford = balance >= t.drCost
@@ -447,21 +313,17 @@ function DreamersCoinContent() {
                                     <p className="font-semibold">{t.name} Dream Card</p>
                                     <p className="text-xs text-muted-foreground">{t.drCost.toLocaleString()} DR</p>
                                   </div>
-                                  <Button size="sm" className="min-h-[36px]" disabled={!afford || upgradingId === t.id} onClick={() => upgradeTier(t.id)}>
+                                  <Button size="sm" className="min-h-[44px]" disabled={!afford || upgradingId === t.id} onClick={() => upgradeTier(t.id)}>
                                     {upgradingId === t.id ? <Loader2 className="w-4 h-4 animate-spin" /> : afford ? "Upgrade" : "Not enough DR"}
                                   </Button>
                                 </div>
                               )
                             })}
                           </CardContent>
-                        </Card>
+                        </div></details>
                       )}
 
-                      <Card className="glass-card">
-                        <CardHeader>
-                          <CardTitle className="flex items-center gap-2"><Gift className="w-4 h-4" /> Sponsor a Dreamer</CardTitle>
-                          <CardDescription>Use your dream coins to gift another Dreamer a card tier. Enter their Telegram username.</CardDescription>
-                        </CardHeader>
+                      <details className="group rounded-xl bg-card px-4 py-2 md:px-6"><summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">Sponsor a Dreamer<span aria-hidden="true" className="text-2xl font-normal group-open:rotate-45">+</span></summary><div className="space-y-4 pt-2"><p className="text-sm text-muted-foreground">Use your dream coins to gift another Dreamer a card tier. Enter their Telegram username.</p>
                         <CardContent className="space-y-3">
                           <Input placeholder="@username" value={sponsorUsername} onChange={(e) => setSponsorUsername(e.target.value)} />
                           <select
@@ -479,13 +341,9 @@ function DreamersCoinContent() {
                             Sponsor
                           </Button>
                         </CardContent>
-                      </Card>
+                      </div></details>
 
-                      <Card className="glass-card">
-                        <CardHeader>
-                          <CardTitle>Card Benefits</CardTitle>
-                          <CardDescription>What your Dream Card unlocks — and what's waiting at the next tiers.</CardDescription>
-                        </CardHeader>
+                      <details className="group rounded-xl bg-card px-4 py-2 md:px-6"><summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">What each card gives you<span aria-hidden="true" className="text-2xl font-normal group-open:rotate-45">+</span></summary><div className="space-y-4 pt-2"><p className="text-sm text-muted-foreground">What your Dream Card unlocks — and what's waiting at the next tiers.</p>
                         <CardContent className="space-y-5">
                           {tiers.map((t) => {
                             const unlocked = !!status.current && status.current.min >= t.min
@@ -496,9 +354,9 @@ function DreamersCoinContent() {
                                   <span className="w-6 h-4 rounded-sm" style={{ background: st.gradient }} />
                                   <span className="font-semibold">{t.name} Dream Card</span>
                                   {unlocked ? (
-                                    <Badge variant="secondary" className="text-[10px]">Unlocked</Badge>
+                                    <Badge variant="secondary" className="text-[13px]">Unlocked</Badge>
                                   ) : (
-                                    <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                                    <span className="text-[13px] text-muted-foreground flex items-center gap-1">
                                       <Lock className="w-3 h-3" /> ₦{t.min.toLocaleString()}+
                                     </span>
                                   )}
@@ -523,10 +381,10 @@ function DreamersCoinContent() {
                             )
                           })}
                         </CardContent>
-                      </Card>
+                      </div></details>
 
                       {merchants.length > 0 && (
-                        <Card className="glass-card">
+                        <Card className="border-0 shadow-none">
                           <CardHeader>
                             <CardTitle>Where to use your card</CardTitle>
                             <CardDescription>Show your Dream Card at these partners for a discount.</CardDescription>
@@ -548,9 +406,9 @@ function DreamersCoinContent() {
                                   </div>
                                   <div className="flex-shrink-0">
                                     {qualifies ? (
-                                      <Badge variant="secondary" className="text-[10px]">You qualify</Badge>
+                                      <Badge variant="secondary" className="text-[13px]">You qualify</Badge>
                                     ) : (
-                                      <span className="text-[10px] text-muted-foreground flex items-center gap-1"><Lock className="w-3 h-3" /> {minTier?.name}+</span>
+                                      <span className="text-[13px] text-muted-foreground flex items-center gap-1"><Lock className="w-3 h-3" /> {minTier?.name}+</span>
                                     )}
                                   </div>
                                 </div>
@@ -564,47 +422,8 @@ function DreamersCoinContent() {
                 })()}
               </TabsContent>
 
-              <TabsContent value="vote" className="space-y-4">
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle>Vote on Projects</CardTitle>
-                    <CardDescription>Support the projects you want ZeroUp to fund next — tap the heart. Ranked by support.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    {proposals.length === 0 ? (
-                      <p className="text-sm text-muted-foreground text-center py-6">No projects up for voting right now.</p>
-                    ) : (
-                      proposals.map((p) => {
-                        const voted = myVotes.includes(p.id)
-                        return (
-                          <div key={p.id} className="flex items-start gap-3 p-3 rounded-lg border">
-                            <div className="flex-1 min-w-0">
-                              <p className="font-semibold">{p.title}</p>
-                              {p.description && <p className="text-sm text-muted-foreground">{p.description}</p>}
-                            </div>
-                            <button
-                              onClick={() => toggleVote(p.id)}
-                              disabled={votingId === p.id}
-                              className="flex flex-col items-center justify-center gap-0.5 flex-shrink-0 min-h-[44px] min-w-[44px] p-1 rounded-md hover:bg-muted/50 transition-colors disabled:opacity-50"
-                              aria-label={`Vote for ${p.title}`}
-                            >
-                              {votingId === p.id ? (
-                                <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-                              ) : (
-                                <Heart className={`w-6 h-6 transition-colors ${voted ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
-                              )}
-                              <span className="text-xs font-bold">{p.voteCount}</span>
-                            </button>
-                          </div>
-                        )
-                      })
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
               <TabsContent value="leaderboard" className="space-y-6">
-                <Card className="glass-card">
+                <Card className="border-0 shadow-none">
                   <CardHeader>
                     <CardTitle>Top Dreamers</CardTitle>
                     <CardDescription>Ranked by dream coins earned</CardDescription>
@@ -642,7 +461,7 @@ function DreamersCoinContent() {
               </TabsContent>
 
               <TabsContent value="history" className="space-y-6">
-                <Card className="glass-card">
+                <Card className="border-0 shadow-none">
                   <CardHeader>
                     <CardTitle>Recent Activity</CardTitle>
                     <CardDescription>Your latest dream coin earnings and spending</CardDescription>
@@ -658,7 +477,7 @@ function DreamersCoinContent() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="font-medium truncate">{tx.description || tx.type}</p>
-                              <p className="text-sm text-muted-foreground">{tx.createdAt ? new Date(tx.createdAt).toLocaleDateString() : ""}</p>
+                              <p className="text-sm text-muted-foreground">{tx.createdAt ? new Date(tx.createdAt).toLocaleDateString('en-GB') : ""}</p>
                             </div>
                             <div className={`text-right font-bold ${earned ? "text-green-600" : "text-red-600"}`}>
                               {earned ? "+" : "-"}{Math.abs(tx.amount).toLocaleString()}
@@ -698,7 +517,7 @@ function DreamersCoinContent() {
                 </Dialog>
               )
             })()}
-          </motion.div>
+          </div>
         )}
       </main>
     </div>

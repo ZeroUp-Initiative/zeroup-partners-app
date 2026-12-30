@@ -401,7 +401,7 @@ function AdminTransactionsPage() {
     
     const headers = ['Date', 'User', 'Project', 'Amount (₦)', 'Status', 'Admin Notes'];
     const rows = filteredTransactions.map(t => [
-      t.createdAt?.toDate ? t.createdAt.toDate().toLocaleDateString() : 'N/A',
+      t.createdAt?.toDate ? t.createdAt.toDate().toLocaleDateString('en-GB') : 'N/A',
       t.userFullName,
       t.projectTitle,
       t.amount.toString(),
@@ -496,7 +496,7 @@ function AdminTransactionsPage() {
                 <TableRow key={transaction.id}>
                   <TableCell>
                     {transaction.createdAt?.toDate ? 
-                      transaction.createdAt.toDate().toLocaleDateString() : 
+                      transaction.createdAt.toDate().toLocaleDateString('en-GB') : 
                       'N/A'
                     }
                   </TableCell>
@@ -633,7 +633,7 @@ function AdminTransactionsPage() {
                   <Label className="text-sm font-medium">Date</Label>
                   <p className="text-sm">
                     {selectedTransaction.createdAt?.toDate ? 
-                      selectedTransaction.createdAt.toDate().toLocaleDateString() : 
+                      selectedTransaction.createdAt.toDate().toLocaleDateString('en-GB') : 
                       'N/A'
                     }
                   </p>

@@ -17,6 +17,7 @@ import { Loader2, User, Lock, Calendar, Save, ArrowLeft, Camera, Upload, X, Bell
 import Link from "next/link"
 import toast from "react-hot-toast"
 import ProtectedRoute from "@/components/auth/protected-route"
+import Header from "@/components/layout/header"
 import { NotificationPreferencesCard } from "@/components/notifications/notification-preferences"
 import { PartnerFlierCard } from "@/components/partner-flier-card"
 
@@ -220,21 +221,15 @@ function ProfileContent() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-       <div className="mb-6">
-          <Link href="/dashboard" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary transition-colors">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
-          </Link>
-       </div>
-
-      <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 mb-8">
+    <div className="min-h-screen bg-editorial-cream"><Header title="My profile" subtitle="Your details" />
+    <div className="mx-auto max-w-4xl px-4 py-6 md:py-12">
+      <div className="mb-6 flex items-center gap-4 text-left">
         <div className="relative group shrink-0">
-          <Avatar className="h-24 w-24 border-4 border-background shadow-lg">
+          <Avatar className="h-20 w-20 md:h-24 md:w-24">
             {photoURL ? (
               <AvatarImage src={photoURL} alt={`${user?.firstName}'s profile`} />
             ) : null}
-            <AvatarFallback className="bg-gradient-to-br from-primary to-primary/60 text-primary-foreground text-3xl font-bold">
+            <AvatarFallback className="bg-wall text-3xl font-bold text-foreground">
               {user?.firstName?.charAt(0)?.toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -280,19 +275,15 @@ function ProfileContent() {
             </Button>
           )}
         </div>
-        <div className="flex-1">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{user?.firstName} {user?.lastName}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-4xl font-extrabold leading-[0.95]">{user?.firstName} {user?.lastName}</h1>
           <p className="text-muted-foreground text-sm break-all">{user?.email}</p>
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2">
-            <div className="flex items-center text-xs text-muted-foreground bg-muted/50 px-2.5 py-1.5 rounded w-fit">
-              <Calendar className="w-3.5 h-3.5 mr-1" />
-              Joined {user?.createdAt?.toDate ? new Date(user.createdAt.toDate()).toLocaleDateString() : "Recently"}
-            </div>
+          <div className="flex flex-wrap items-center gap-2 mt-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 px-3 text-xs"
+              className="min-h-[44px] px-4"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploadingPhoto}
             >
@@ -304,11 +295,8 @@ function ProfileContent() {
       </div>
 
       <Tabs defaultValue="general" className="w-full">
-        <TabsList className="mb-8 grid w-full grid-cols-4 sm:w-auto sm:inline-flex h-auto p-1">
-          <TabsTrigger value="general" className="gap-1.5 text-xs sm:text-sm py-2"><User className="w-4 h-4" /> <span className="hidden sm:inline">General</span><span className="sm:hidden">Info</span></TabsTrigger>
-          <TabsTrigger value="security" className="gap-1.5 text-xs sm:text-sm py-2"><Lock className="w-4 h-4" /> Security</TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-1.5 text-xs sm:text-sm py-2"><Bell className="w-4 h-4" /> <span className="hidden sm:inline">Notifications</span><span className="sm:hidden">Alerts</span></TabsTrigger>
-          <TabsTrigger value="flier" className="gap-1.5 text-xs sm:text-sm py-2"><Award className="w-4 h-4" /> <span className="hidden sm:inline">My Flier</span><span className="sm:hidden">Flier</span></TabsTrigger>
+        <TabsList className="mb-5 grid h-auto w-full grid-cols-4 p-1">
+          {[['general', 'Details'], ['security', 'Password'], ['notifications', 'Alerts'], ['flier', 'My card']].map(([v, t]) => <TabsTrigger key={v} value={v} className="min-h-[44px] px-1 text-[15px]">{t}</TabsTrigger>)}
         </TabsList>
 
         <TabsContent value="general">
@@ -406,9 +394,9 @@ function ProfileContent() {
             <div>
               <Card className="mb-4">
                 <CardHeader>
-                  <CardTitle>Your Partner Flier</CardTitle>
+                  <CardTitle>Your partner card</CardTitle>
                   <CardDescription>
-                    Download and share your personalized partner recognition card on social media.
+                    Save it, or share it with your friends.
                   </CardDescription>
                 </CardHeader>
               </Card>
@@ -427,12 +415,12 @@ function ProfileContent() {
                 <Card className="p-8">
                   <div className="text-center space-y-4">
                     <Award className="w-16 h-16 mx-auto text-muted-foreground" />
-                    <h3 className="text-lg font-semibold">No Contributions Yet</h3>
+                    <h3 className="text-lg font-semibold">Your card comes with your first gift</h3>
                     <p className="text-muted-foreground">
-                      Start contributing to get your personalized partner flier that you can share on social media!
+                      Once a gift is received, you can make a card and share it.
                     </p>
-                    <Link href="/contributions">
-                      <Button>Log Your First Contribution</Button>
+                    <Link href="/projects">
+                      <Button>See the projects</Button>
                     </Link>
                   </div>
                 </Card>
@@ -442,8 +430,8 @@ function ProfileContent() {
             {/* Customization Options */}
             <Card>
               <CardHeader>
-                <CardTitle>Customize Your Flier</CardTitle>
-                <CardDescription>Add a personal message to your flier.</CardDescription>
+                <CardTitle>Add your own words</CardTitle>
+                <CardDescription>They show on the card.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
@@ -469,7 +457,7 @@ function ProfileContent() {
           </div>
         </TabsContent>
       </Tabs>
-    </div>
+    </div></div>
   )
 }
 

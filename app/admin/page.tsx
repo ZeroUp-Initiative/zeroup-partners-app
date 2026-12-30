@@ -100,7 +100,7 @@ function AdminDashboard() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-3 mb-8">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 mb-8">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Funds Raised</CardTitle>
@@ -157,7 +157,7 @@ function AdminDashboard() {
                 <TableRow key={payment.id}>
                   <TableCell className="font-medium whitespace-nowrap">{payment.userFullName || "N/A"}</TableCell>
                   <TableCell className="whitespace-nowrap font-semibold">₦{payment.amount?.toLocaleString() || "0.00"}</TableCell>
-                  <TableCell className="whitespace-nowrap">{payment.date?.toLocaleDateString() || "N/A"}</TableCell>
+                  <TableCell className="whitespace-nowrap">{payment.date?.toLocaleDateString('en-GB') || "N/A"}</TableCell>
                   <TableCell>
                     <Button variant="outline" size="sm" aria-label="View proof" onClick={() => setViewingProof(payment.proofURL)} className="min-h-[32px] px-2.5">
                       View
@@ -221,7 +221,7 @@ function AdminDashboard() {
                       <TableRow key={payment.id}>
                         <TableCell className="font-medium">{payment.userFullName || "N/A"}</TableCell>
                         <TableCell>₦{payment.amount?.toLocaleString() || "0.00"}</TableCell>
-                        <TableCell>{payment.date?.toLocaleDateString() || "N/A"}</TableCell>
+                        <TableCell>{payment.date?.toLocaleDateString('en-GB') || "N/A"}</TableCell>
                         <TableCell>
                           <Badge variant={payment.status === 'approved' ? 'secondary' : 'destructive'}>
                             {payment.status}

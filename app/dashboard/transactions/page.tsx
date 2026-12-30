@@ -1,261 +1,35 @@
-"use client"
+'use client'
 
-import { useState, useEffect } from "react"
-import { collection, onSnapshot, query, orderBy, where } from "firebase/firestore"
-import { db } from "@/lib/firebase/client"
+import { useEffect, useState } from 'react'
+import { collection, onSnapshot, query, where } from 'firebase/firestore'
+import ProtectedRoute from '@/components/auth/protected-route'
 import Header from '@/components/layout/header'
-import ProtectedRoute from "@/components/auth/protected-route"
-import { useAuth } from "@/contexts/auth-context"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Eye, Search } from "lucide-react"
-import Link from "next/link"
+import { LogContributionModal } from '@/components/contributions/log-contribution-modal'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { useAuth } from '@/contexts/auth-context'
+import { db } from '@/lib/firebase/client'
+import '@/components/site/site.css'
 
-interface Transaction {
-  id: string;
-  amount: number;
-  projectId: string;
-  projectTitle: string;
-  userId: string;
-  userFullName: string;
-  status: 'pending' | 'approved' | 'declined';
-  receiptUrl?: string;
-  createdAt: any;
-  description?: string;
-  adminDescription?: string;
+interface Gift { id: string; amount: number; projectId?: string; projectTitle?: string; status: string; proofURL?: string; createdAt?: any; date?: any; message?: string | null; adminDescription?: string }
+const naira = (n: number) => `₦${Number(n || 0).toLocaleString('en-NG')}`
+const when = (v: any): Date | null => v?.toDate?.() ?? (v ? new Date(v) : null)
+const WORD: Record<string, [string, string]> = { pending: ['Being checked', 'bg-wall-soft'], approved: ['Received', 'bg-poster-soft'] }
+const isPdf = (u: string) => /\.pdf($|\?)/i.test(u)
+
+function MyGifts() {
+  const { user } = useAuth(), [gifts, setGifts] = useState<Gift[] | null>(null), [proof, setProof] = useState(''), [show, setShow] = useState('all')
+  useEffect(() => { if (!user?.uid) return; return onSnapshot(query(collection(db, 'payments'), where('userId', '==', user.uid)), (s) => setGifts(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Gift, 'id'>) })).sort((a, b) => (when(b.date ?? b.createdAt)?.getTime() ?? 0) - (when(a.date ?? a.createdAt)?.getTime() ?? 0))), () => setGifts([])) }, [user?.uid])
+  const of = (s: string) => (gifts ?? []).filter((g) => s === 'all' || (s === 'other' ? !WORD[g.status] : g.status === s)), sum = (s: string) => of(s).reduce((n, g) => n + g.amount, 0)
+  const tabs = [['all', 'All'], ['approved', 'Received'], ['pending', 'Being checked'], ['other', 'Not found']].filter(([k]) => k === 'all' || of(k).length)
+  return <div className="min-h-screen bg-editorial-cream"><Header title="My gifts" subtitle="Everything you have given" />
+    <main className="zp"><div className="wrap slim">
+      <h1 className="mid">{gifts === null ? 'One moment…' : gifts.length ? <>{naira(sum('approved'))} received.</> : 'Your gifts will be listed here.'}</h1>
+      {sum('pending') > 0 && <p className="lead" style={{ marginTop: 14 }}>{naira(sum('pending'))} more is being checked against our bank account.</p>}
+      <div className="foot"><LogContributionModal><button className="btn red" type="button">Partner now</button></LogContributionModal></div>
+      {tabs.length > 2 && <div className="chips" role="group" aria-label="Show">{tabs.map(([k, t]) => <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)}>{t}</button>)}</div>}
+      <ul className="gifts">{of(show).map((g) => <li key={g.id}><div><b>{naira(g.amount)}</b><span>{!g.projectId || g.projectId === 'general' ? "Where it's needed most" : g.projectTitle}</span>{g.message && <span>&ldquo;{g.message}&rdquo;</span>}{!WORD[g.status] && g.adminDescription && <span>{g.adminDescription}</span>}</div>
+        <div><span className={`tag ${WORD[g.status]?.[1] ?? 'bg-secondary'}`}>{WORD[g.status]?.[0] ?? 'Not found'}</span><small>{when(g.date ?? g.createdAt)?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</small>{g.proofURL?.startsWith('http') && (isPdf(g.proofURL) ? <a className="link" href={g.proofURL} target="_blank" rel="noreferrer">See my proof</a> : <button type="button" className="link" onClick={() => setProof(g.proofURL!)}>See my proof</button>)}</div></li>)}</ul>
+    </div></main>
+    <Dialog open={!!proof} onOpenChange={() => setProof('')}><DialogContent className="sm:max-w-2xl"><DialogTitle>Your proof of payment</DialogTitle><DialogDescription className="sr-only">The picture you added with this gift</DialogDescription>{proof && <img src={proof} alt="Your proof of payment" className="mx-auto max-h-[70dvh] w-auto max-w-full object-contain" />}</DialogContent></Dialog></div>
 }
-
-function TransactionHistoryPage() {
-  const { user } = useAuth()
-  const [transactions, setTransactions] = useState<Transaction[]>([])
-  const [selectedReceipt, setSelectedReceipt] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState("")
-
-  useEffect(() => {
-    if (!user) return;
-
-    const q = query(
-      collection(db, "payments"), 
-      where("userId", "==", user.uid),
-      orderBy("createdAt", "desc")
-    );
-    
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const transactionsData: Transaction[] = [];
-      querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        transactionsData.push({
-          id: doc.id,
-          amount: data.amount,
-          projectId: data.projectId,
-          projectTitle: data.projectTitle,
-          userId: data.userId,
-          userFullName: data.userFullName,
-          status: data.status,
-          receiptUrl: data.proofURL,
-          createdAt: data.createdAt,
-          description: data.description,
-          adminDescription: data.adminDescription
-        });
-      });
-      setTransactions(transactionsData);
-      setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [user]);
-
-  const totalAmount = transactions.reduce((sum, transaction) => sum + transaction.amount, 0);
-  const approvedAmount = transactions
-    .filter(t => t.status === 'approved')
-    .reduce((sum, transaction) => sum + transaction.amount, 0);
-  const pendingAmount = transactions
-    .filter(t => t.status === 'pending')
-    .reduce((sum, transaction) => sum + transaction.amount, 0);
-
-  const filteredTransactions = transactions.filter(transaction => 
-    transaction.projectTitle?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    transaction.description?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  if (!user) {
-    return <p>Please log in to view your transaction history.</p>
-  }
-
-  return (
-    <div className="min-h-screen bg-background">
-      <Header title="My gifts" subtitle="Everything you have given" />
-      <div className="container mx-auto px-4 py-8">
-        <div className="space-y-6">
-          <div className="mb-8">
-            <h1 className="font-display text-4xl font-extrabold">My gifts</h1>
-            <p className="text-muted-foreground">Everything you have given, and where each one is.</p>
-          </div>
-
-          {/* Search Bar */}
-          <Card className="mb-6">
-            <CardContent className="pt-6">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search transactions by project name or description..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Stats Cards */}
-          <div className="grid gap-4 md:grid-cols-3 mb-8">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Transactions</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">₦{totalAmount.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground">{transactions.length} transactions</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Approved</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">₦{approvedAmount.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground">{transactions.filter(t => t.status === 'approved').length} approved</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pending</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-yellow-600">₦{pendingAmount.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground">{transactions.filter(t => t.status === 'pending').length} pending</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Transactions Table */}
-          <Card>
-            <CardHeader>
-              <CardTitle>All your gifts</CardTitle>
-              <CardDescription>Newest first</CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              {isLoading ? (
-                <div className="text-center py-12">Loading transactions...</div>
-              ) : filteredTransactions.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
-                  {searchTerm ? "No transactions found matching your search." : "No transactions found."}
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table className="min-w-[600px]">
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Project</TableHead>
-                        <TableHead>Description</TableHead>
-                        <TableHead className="text-right">Amount</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredTransactions.map((transaction) => (
-                        <TableRow key={transaction.id}>
-                          <TableCell className="font-medium whitespace-nowrap">
-                            {transaction.createdAt?.toDate ? 
-                              transaction.createdAt.toDate().toLocaleDateString() : 
-                              'N/A'
-                            }
-                          </TableCell>
-                          <TableCell>
-                            <div className="max-w-[200px] truncate">
-                              {transaction.projectTitle}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="max-w-[250px]">
-                              <p className="text-sm truncate">
-                                {transaction.description ? 
-                                  (transaction.description.length > 50 ? 
-                                    `${transaction.description.substring(0, 50)}...` : 
-                                    transaction.description
-                                  ) : 'No description'
-                                }
-                              </p>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-right font-semibold whitespace-nowrap">
-                            ₦{transaction.amount.toLocaleString()}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={
-                              transaction.status === 'approved' ? 'default' :
-                              transaction.status === 'declined' ? 'destructive' : 'secondary'
-                            }>
-                              {transaction.status.toUpperCase()}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {transaction.receiptUrl && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                aria-label="View transaction receipt"
-                                onClick={() => setSelectedReceipt(transaction.receiptUrl!)}
-                                className="h-8 px-2.5 min-h-[32px] min-w-[32px] inline-flex items-center"
-                              >
-                                <Eye className="w-3.5 h-3.5 mr-1" />
-                                <span className="hidden sm:inline">View</span>
-                              </Button>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Receipt Modal */}
-          <Dialog open={selectedReceipt !== null} onOpenChange={() => setSelectedReceipt(null)}>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Payment Receipt</DialogTitle>
-              </DialogHeader>
-              {selectedReceipt && (
-                <div className="mt-4">
-                  <img 
-                    src={selectedReceipt} 
-                    alt="Payment Receipt"
-                    className="w-full h-auto max-h-96 object-contain border rounded"
-                  />
-                </div>
-              )}
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-export default function ProtectedTransactionHistoryPage() {
-  return (
-    <ProtectedRoute>
-      <TransactionHistoryPage />
-    </ProtectedRoute>
-  )
-}
+export default function Page() { return <ProtectedRoute><MyGifts /></ProtectedRoute> }

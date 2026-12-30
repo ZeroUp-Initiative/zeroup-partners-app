@@ -374,7 +374,7 @@ function AdminProjectsPage() {
                       <Progress value={progress} />
                       <p className="text-xs text-center mt-1 text-muted-foreground">{progress.toFixed(1)}% funded</p>
                     </div>
-                    {project.dueDate && <p className="text-xs text-muted-foreground">Due: {new Date(project.dueDate).toLocaleDateString()}</p>}
+                    {project.dueDate && <p className="text-xs text-muted-foreground">Due: {new Date(project.dueDate).toLocaleDateString('en-GB')}</p>}
                   </CardContent>
                 </Card>
               )
@@ -420,7 +420,7 @@ function AdminProjectsPage() {
                       <span className="flex items-center gap-1"><Banknote className="w-3.5 h-3.5" /> Goal: ₦{project.fundingGoal.toLocaleString()}</span>
                       {project.submittedByName && <span className="flex items-center gap-1"><User className="w-3.5 h-3.5" /> {project.submittedByName}</span>}
                       {project.contactEmail && <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5" /> {project.contactEmail}</span>}
-                      {project.createdAt && <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {project.createdAt.toDate?.()?.toLocaleDateString() || 'N/A'}</span>}
+                      {project.createdAt && <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {project.createdAt.toDate?.()?.toLocaleDateString('en-GB') || 'N/A'}</span>}
                     </div>
                   </CardContent>
                 </Card>
@@ -477,7 +477,7 @@ function AdminProjectsPage() {
                 <div className="flex flex-wrap gap-4 text-sm">
                   <span><span className="text-muted-foreground">Goal:</span> ₦{reviewProject.fundingGoal.toLocaleString()}</span>
                   <span><span className="text-muted-foreground">Phase:</span> {reviewProject.phase || 'N/A'}</span>
-                  {reviewProject.dueDate && <span><span className="text-muted-foreground">Target:</span> {new Date(reviewProject.dueDate).toLocaleDateString()}</span>}
+                  {reviewProject.dueDate && <span><span className="text-muted-foreground">Target:</span> {new Date(reviewProject.dueDate).toLocaleDateString('en-GB')}</span>}
                 </div>
               </div>
 

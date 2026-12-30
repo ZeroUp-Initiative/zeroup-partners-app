@@ -35,7 +35,7 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
 
   // If authentication is finished and there is a user, render the protected content.
   return (
-    <div className="pb-16 md:pb-0">
+    <div className="pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
       {children}
       <MobileNav />
     </div>

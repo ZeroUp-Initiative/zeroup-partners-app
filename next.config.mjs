@@ -31,6 +31,19 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // Pages retired on 30 December 2026. Old links and bookmarks still land somewhere useful.
+  async redirects() {
+    const to = (destination, ...sources) => sources.map((source) => ({ source, destination, permanent: false }))
+    return [
+      ...to('/?school', '/schools', '/dashboard/my-cases'),
+      ...to('/', '/bridge-ai', '/resources', '/analytics'),
+      ...to('/projects', '/dashboard/my-projects'),
+      ...to('/dashboard/transactions', '/contributions'),
+      ...to('/community', '/dashboard/recognition'),
+      ...to('/admin/cases', '/admin/schools'),
+      ...to('/admin', '/admin/proposals'),
+    ]
+  },
   async headers() {
     return [
       {

@@ -95,52 +95,12 @@ function NotificationsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Header title="Notifications" subtitle="Stay updated" />
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-6">
-          <Link href="/dashboard" className="inline-flex items-center min-h-[44px] py-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
-          </Link>
-        </div>
-
-        <div className="max-w-2xl mx-auto space-y-6">
-          {/* Header with actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <h2 className="text-xl sm:text-2xl font-bold">All Notifications</h2>
-              {unreadCount > 0 && (
-                <Badge variant="secondary">{unreadCount} unread</Badge>
-              )}
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <Button
-                variant={filter === 'all' ? 'default' : 'outline'}
-                size="sm"
-                className="min-h-[36px]"
-                onClick={() => setFilter('all')}
-              >
-                All
-              </Button>
-              <Button
-                variant={filter === 'unread' ? 'default' : 'outline'}
-                size="sm"
-                className="min-h-[36px]"
-                onClick={() => setFilter('unread')}
-              >
-                Unread
-              </Button>
-              {unreadCount > 0 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="min-h-[36px]"
-                  onClick={handleMarkAllAsRead}
-                >
-                  <CheckCheck className="w-4 h-4 mr-2" />
-                  Mark all read
-                </Button>
-              )}
-            </div>
+      <main className="mx-auto max-w-2xl px-4 py-6 md:py-12">
+        <div className="space-y-5">
+          <h1 className="font-display text-5xl font-extrabold leading-[0.9]">{unreadCount > 0 ? `${unreadCount} new` : "You're up to date"}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            {(['all', 'unread'] as const).map((f) => <Button key={f} variant={filter === f ? 'default' : 'outline'} className="min-h-[44px]" onClick={() => setFilter(f)}>{f === 'all' ? 'All' : 'New'}</Button>)}
+            {unreadCount > 0 && <Button variant="ghost" className="ml-auto min-h-[44px] underline underline-offset-4" onClick={handleMarkAllAsRead}>Mark all as read</Button>}
           </div>
 
           {/* Notifications list */}
@@ -169,67 +129,21 @@ function NotificationsPage() {
               </CardHeader>
             </Card>
           ) : (
-            <div className="space-y-3">
-              {filteredNotifications.map((notification) => (
-                <Card 
-                  key={notification.id} 
-                  className={`transition-colors ${!notification.read ? 'bg-primary/5 border-primary/20' : ''}`}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-4">
-                      <span className="text-2xl mt-1">{getNotificationIcon(notification.type)}</span>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className={`font-medium ${!notification.read ? 'font-semibold' : ''}`}>
-                              {notification.title}
-                            </h3>
-                            <p className="text-sm text-muted-foreground mt-1">
-                              {notification.message}
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-2">
-                              {formatTime(notification.createdAt)}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            {!notification.read && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-9 w-9 min-h-[36px] min-w-[36px] p-0 flex items-center justify-center"
-                                onClick={() => handleMarkAsRead(notification.id)}
-                                title="Mark as read"
-                                aria-label="Mark notification as read"
-                              >
-                                <Check className="w-4 h-4" />
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-9 w-9 min-h-[36px] min-w-[36px] p-0 flex items-center justify-center text-muted-foreground hover:text-destructive"
-                              onClick={() => handleDelete(notification.id)}
-                              title="Delete notification"
-                              aria-label="Delete notification"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </div>
-                        {notification.link && (
-                          <Link 
-                            href={notification.link}
-                            className="inline-flex items-center mt-3 text-sm text-primary hover:underline min-h-[36px] py-1"
-                          >
-                            View details →
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+            <ul>
+              {filteredNotifications.map((n) => (
+                <li key={n.id} className="flex items-start gap-2 border-b py-4">
+                  <span aria-hidden="true" className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${n.read ? 'bg-transparent' : 'bg-beret'}`} />
+                  <div className="min-w-0 flex-1 pl-1">
+                    <h2 className={n.read ? 'font-medium' : 'font-bold'}>{n.title}{!n.read && <span className="sr-only"> (new)</span>}</h2>
+                    <p className="mt-0.5">{n.message}</p>
+                    <p className="flex flex-wrap items-center gap-x-5 text-sm text-muted-foreground"><span>{formatTime(n.createdAt)}</span>
+                      {n.link && <Link href={n.link} onClick={() => { if (!n.read) handleMarkAsRead(n.id) }} className="inline-flex min-h-[44px] items-center font-semibold text-foreground underline underline-offset-4">Open</Link>}
+                      {!n.read && <button type="button" onClick={() => handleMarkAsRead(n.id)} className="inline-flex min-h-[44px] items-center font-semibold text-foreground underline underline-offset-4">Mark as read</button>}</p>
+                  </div>
+                  <button type="button" onClick={() => handleDelete(n.id)} aria-label={`Delete: ${n.title}`} className="flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </main>

@@ -25,12 +25,15 @@ export function Fills({ p, lit }: { p: HomeProject; lit?: string }) {
 }
 export const gotten = (p: HomeProject) => p.kind === 'photo' ? '' : p.kind === 'naira' ? `${naira(p.have)} of ${naira(p.goal)}` : `${p.have.toLocaleString()} of ${p.goal.toLocaleString()} ${p.unit}`
 export function PosterCard({ p, onPick }: { p: HomeProject; onPick?: (id: string) => void }) {
-  return <article className={`poster c-${p.color}`}><div className="pic"><Fills p={p} /></div><h3>{p.title || 'Project name'}</h3><p>{p.line || 'One sentence about it.'}</p><p className="got">{gotten(p)}</p>
+  return <article className={`poster c-${p.color}`}>{p.kind === 'naira' ? <>{p.photo && <div className="pic"><img src={p.photo} alt="" loading="lazy" /></div>}<div className="only"><Fills p={p} /></div></> : <div className="pic"><Fills p={p} /></div>}<h3>{p.title || 'Project name'}</h3><p>{p.line || 'One sentence about it.'}</p><p className="got">{gotten(p)}</p>
     {onPick && <button className="btn" type="button" onClick={() => onPick(p.id)}>Stand behind this</button>}</article>
 }
+
+/** Shortens a description without cutting a word in half. */
+const brief = (t: string, n = 130) => t.length <= n ? t : `${t.slice(0, n).replace(/\s+\S*$/, '').replace(/[,;:.]$/, '')}…`
 
 /** The poster of any project, including one that never had its poster set up. */
 export function posterOf(p: Project): HomeProject {
   const s = p.poster, kind = s && s.kind in FILL ? s.kind : 'naira', goal = kind === 'naira' ? p.fundingGoal || 0 : Math.max(1, s?.count || 1)
-  return { id: p.id, title: p.title, line: s?.line || (p.description || '').slice(0, 130), kind, unit: s?.unit || FILL[kind][2], goal, have: kind === 'naira' ? p.currentFunding || 0 : p.fundingGoal ? Math.min(goal, Math.floor(((p.currentFunding || 0) / p.fundingGoal) * goal + 1e-9)) : 0, color: s?.color || 'teal', photo: s?.photo || p.imageUrl || null, event: null }
+  return { id: p.id, title: p.title, line: s?.line || brief(p.description || ''), kind, unit: s?.unit || FILL[kind][2], goal, have: kind === 'naira' ? p.currentFunding || 0 : p.fundingGoal ? Math.min(goal, Math.floor(((p.currentFunding || 0) / p.fundingGoal) * goal + 1e-9)) : 0, color: s?.color || 'teal', photo: s?.photo || p.imageUrl || null, event: null }
 }

@@ -89,7 +89,7 @@ export default function LoginPage() {
         {/* Back link */}
         <Link
           href="/"
-          className="inline-flex items-center text-sm text-editorial-muted hover:text-editorial-navy transition-colors mb-8 group"
+          className="group mb-4 inline-flex min-h-[44px] items-center text-editorial-muted transition-colors hover:text-editorial-navy"
         >
           <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
           Back to home
@@ -164,7 +164,7 @@ export default function LoginPage() {
             <div className="text-right">
               <Link
                 href="/forgot-password"
-                className="text-sm text-editorial-navy hover:text-editorial-navy-deep underline underline-offset-2 transition-colors"
+                className="inline-flex min-h-[44px] items-center text-editorial-navy hover:text-editorial-navy-deep underline underline-offset-2 transition-colors"
               >
                 Forgot password?
               </Link>

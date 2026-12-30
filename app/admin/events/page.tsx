@@ -145,7 +145,7 @@ function AdminEventsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <CardTitle className="text-base">{ev.title}</CardTitle>
-                    <CardDescription>{ev.date ? new Date(ev.date).toLocaleDateString() : "No date"}{ev.location ? ` · ${ev.location}` : ""}</CardDescription>
+                    <CardDescription>{ev.date ? new Date(ev.date).toLocaleDateString('en-GB') : "No date"}{ev.location ? ` · ${ev.location}` : ""}</CardDescription>
                   </div>
                   <Badge variant={ev.isActive ? "default" : "secondary"}>{ev.isActive ? "Active" : "Inactive"}</Badge>
                 </div>

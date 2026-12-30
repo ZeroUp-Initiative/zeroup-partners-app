@@ -68,7 +68,6 @@ export const DEFAULT_DREAM_TIERS: DreamTierConfig[] = [
     drCost: 20000,
     style: 'diamond',
     perks: [
-      'A vote on which projects ZeroUp funds next',
       'Featured Dreamer spotlight',
       'Priority for Partner of the Month',
     ],

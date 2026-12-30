@@ -113,7 +113,7 @@ export default function SignupPage() {
         {/* Back link */}
         <Link
           href="/"
-          className="inline-flex items-center text-sm text-editorial-muted hover:text-editorial-navy transition-colors mb-8 group"
+          className="group mb-4 inline-flex min-h-[44px] items-center text-editorial-muted transition-colors hover:text-editorial-navy"
         >
           <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
           Back to home
