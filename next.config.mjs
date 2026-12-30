@@ -36,7 +36,9 @@ const nextConfig = {
     const to = (destination, ...sources) => sources.map((source) => ({ source, destination, permanent: false }))
     return [
       // The old address still answers Finance (/api). People and search engines are sent to the real one.
-      { source: '/:path((?!api/|_next/).*)', has: [{ type: 'host', value: 'zeroup-partners-app.bridegai.workers.dev' }], destination: 'https://partners.zeroupinitiative.org/:path', permanent: true },
+      // The front page has its own line: the Cloudflare adapter fails when :path is empty.
+      { source: '/', has: [{ type: 'host', value: 'zeroup-partners-app.bridegai.workers.dev' }], destination: 'https://partners.zeroupinitiative.org/', permanent: true },
+      { source: '/:path((?!api/|_next/).+)', has: [{ type: 'host', value: 'zeroup-partners-app.bridegai.workers.dev' }], destination: 'https://partners.zeroupinitiative.org/:path', permanent: true },
       // The Cloudflare adapter cannot compile a relative '/?...' destination, so this one is a full address.
       ...to('https://partners.zeroupinitiative.org/?school=1', '/schools', '/dashboard/my-cases'),
       ...to('/', '/bridge-ai', '/resources', '/analytics'),
