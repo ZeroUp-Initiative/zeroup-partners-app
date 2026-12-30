@@ -48,7 +48,6 @@ jest.mock('react-hot-toast', () => ({
 
 // Mock image-upload
 jest.mock('@/lib/image-upload', () => ({
-  uploadImage: jest.fn(),
   validateImageFile: jest.fn(() => ({ valid: true })),
 }))
 

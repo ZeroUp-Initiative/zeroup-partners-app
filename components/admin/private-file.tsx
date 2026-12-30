@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { authedFetch } from '@/lib/authed-fetch'
 
-/** Shows a proof or photo. Files sent without an account are private, so they are fetched as the signed-in admin. */
+/** Shows a proof or photo. Private files are fetched as the signed-in person, who must be an admin or the one who sent it. */
 export function PrivateFile({ src, alt, className = 'w-full rounded-lg' }: { src: string; alt: string; className?: string }) {
   const own = src.startsWith('/api/files/'), [got, setGot] = useState<{ url: string; type: string } | null>(null), [bad, setBad] = useState(false)
   useEffect(() => {

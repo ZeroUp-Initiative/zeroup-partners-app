@@ -6,7 +6,7 @@ import { db } from '@/lib/firebase/client'
 import { authedFetch } from '@/lib/authed-fetch'
 import { useAuth } from '@/contexts/auth-context'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { uploadImage, validateImageFile } from '@/lib/image-upload'
+import { validateImageFile } from '@/lib/image-upload'
 import { getStoredRef } from '@/lib/referral'
 import { PartnerFlierCard } from '@/components/partner-flier-card'
 import '@/components/site/site.css'
@@ -48,7 +48,10 @@ export function ContributeDialog({ project, open, onOpenChange, onSuccess, choic
     setErr(bad); if (bad || !file_) return
     setBusy(true)
     try {
-      const proofURL = await uploadImage(file_), name = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Partner', when = new Date(`${date || today()}T12:00:00`), projectTitle = general ? 'General Contribution' : target.title, description = general ? 'General contribution' : `Contribution to project: ${target.title}`
+      const form = new FormData(); form.set('proof', file_)
+      const up = await authedFetch('/api/gifts/proof', { method: 'POST', body: form }), kept = await up.json().catch(() => ({}))
+      if (!up.ok || !kept.url) { setErr(kept.error || 'Your proof did not upload. Please try again.'); return }
+      const proofURL: string = kept.url, name = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Partner', when = new Date(`${date || today()}T12:00:00`), projectTitle = general ? 'General Contribution' : target.title, description = general ? 'General contribution' : `Contribution to project: ${target.title}`
       await addDoc(collection(db, 'payments'), {
         userId: user.uid, userFirstName: user.firstName || '', userLastName: user.lastName || '', userFullName: name, userEmail: user.email || '',
         amount, date: Timestamp.fromDate(when), description, projectId: target.id, projectTitle, proofURL, status: 'pending', referrerDreamerId: getStoredRef() || null, createdAt: serverTimestamp(), message: message.trim() || null, isSoloSponsor: !!soloSponsor,

@@ -2,16 +2,17 @@ import 'server-only'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 
 // Proofs of payment and school photos. Kept in a private bucket: nothing here
-// has a public address, and only an admin can open a file (app/api/files).
+// has a public address. An admin can open any file, and a partner can open the
+// proofs they sent themselves (app/api/files).
 
 interface Bucket {
-  put(key: string, body: ArrayBuffer, o: { httpMetadata: { contentType: string } }): Promise<unknown>
-  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer>; httpMetadata?: { contentType?: string } } | null>
+  put(key: string, body: ArrayBuffer, o: { httpMetadata: { contentType: string }; customMetadata?: Record<string, string> }): Promise<unknown>
+  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer>; httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> } | null>
 }
-const memory = ((globalThis as any).__files ??= new Map()) as Map<string, { body: ArrayBuffer; type: string }>
+const memory = ((globalThis as any).__files ??= new Map()) as Map<string, { body: ArrayBuffer; type: string; meta?: Record<string, string> }>
 const local: Bucket = {
-  put: async (k, body, o) => void memory.set(k, { body, type: o.httpMetadata.contentType }),
-  get: async (k) => { const f = memory.get(k); return f ? { arrayBuffer: async () => f.body, httpMetadata: { contentType: f.type } } : null },
+  put: async (k, body, o) => void memory.set(k, { body, type: o.httpMetadata.contentType, meta: o.customMetadata }),
+  get: async (k) => { const f = memory.get(k); return f ? { arrayBuffer: async () => f.body, httpMetadata: { contentType: f.type }, customMetadata: f.meta } : null },
 }
 function bucket(): Bucket {
   if (process.env.NODE_ENV !== 'production') return local
@@ -32,18 +33,18 @@ function kindOf(b: Uint8Array): [string, string] | null {
   return null
 }
 
-/** Saves a file and returns the address an admin opens it with, or why it was refused. */
-export async function saveFile(folder: 'proofs' | 'letters', file: File): Promise<{ url: string } | { error: string }> {
+/** Saves a file and returns the address it is opened with, or why it was refused. The owner may open it too. */
+export async function saveFile(folder: 'proofs' | 'letters', file: File, owner?: string): Promise<{ url: string } | { error: string }> {
   if (!file.size) return { error: 'That file is empty. Please choose it again.' }
   if (file.size > MAX) return { error: 'That file is too big. Please keep it under 10 MB.' }
   const body = await file.arrayBuffer()
   const kind = kindOf(new Uint8Array(body, 0, Math.min(16, body.byteLength)))
   if (!kind) return { error: 'Please send a photo, a screenshot or a PDF.' }
   const key = `${folder}/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${kind[1]}`
-  await bucket().put(key, body, { httpMetadata: { contentType: kind[0] } })
+  await bucket().put(key, body, { httpMetadata: { contentType: kind[0] }, ...(owner ? { customMetadata: { owner } } : {}) })
   return { url: `/api/files/${key}` }
 }
 export async function readFile(key: string) {
   const f = await bucket().get(key)
-  return f ? { body: await f.arrayBuffer(), type: f.httpMetadata?.contentType || 'application/octet-stream' } : null
+  return f ? { body: await f.arrayBuffer(), type: f.httpMetadata?.contentType || 'application/octet-stream', owner: f.customMetadata?.owner ?? null } : null
 }

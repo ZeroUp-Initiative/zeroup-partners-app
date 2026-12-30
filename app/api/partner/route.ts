@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     if ((await db.collection('payments').doc(id).get()).exists) return NextResponse.json({ ok: true, again: true })
     // A partner who already has an account keeps one history, signed in or not.
     const known = contact.email ? (await db.collection('users').where('email', '==', contact.email).limit(1).get()).docs[0] : undefined
-    const saved = await saveFile('proofs', proof)
+    const saved = await saveFile('proofs', proof, known?.id)
     if ('error' in saved) return no(saved.error)
     const [first, ...rest] = shownName.split(/\s+/), often = f.get('often') === 'Monthly' ? 'monthly' : 'once'
     await db.collection('payments').doc(id).create({
