@@ -38,11 +38,15 @@ export function getServiceAccountProjectId(): string | null {
   return loadServiceAccount()?.project_id ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? null
 }
 
+const testDb = () => process.env.NODE_ENV === 'development' && !!process.env.NEXT_PUBLIC_TEST_DB
+
 export function hasServiceAccount(): boolean {
+  if (testDb()) return true
   return loadServiceAccount() !== null
 }
 
 export async function getServiceAccountAccessToken(scope: string = SCOPE): Promise<string | null> {
+  if (testDb()) return 'owner'
   const now = Math.floor(Date.now() / 1000)
   const cachedToken = cachedTokens.get(scope)
   if (cachedToken && cachedToken.expiresAt - 60 > now) return cachedToken.token

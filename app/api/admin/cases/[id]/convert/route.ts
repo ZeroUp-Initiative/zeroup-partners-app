@@ -45,6 +45,10 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       if (caseData.status !== 'verified') {
         throw new Error('Only a verified case can be converted into a project.')
       }
+      if (caseData.isPrivate) throw new Error('This case is private and cannot become a public project.')
+      if (caseData.source === 'letter' && caseData.share !== 'yes' && `${title} ${description} ${story || ''}`.toLowerCase().includes(String(caseData.schoolName).toLowerCase())) {
+        throw new Error('This school asked us not to use its name. Please take it out first.')
+      }
 
       tx.set(projectRef, {
         title: String(title).trim(),
@@ -59,8 +63,8 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
         ownedByZeroUp: ownedByZeroUp ?? true,
         caseId: params.id,
         caseType: caseData.caseType || null,
-        schoolName: caseData.schoolName || '',
-        verificationNote: caseData.verificationNotes || '',
+        schoolName: caseData.source === 'letter' && caseData.share !== 'yes' ? '' : caseData.schoolName || '',
+        verificationNote: caseData.source === 'letter' && caseData.share !== 'yes' ? 'Checked by ZeroUp with the school.' : caseData.verificationNotes || '',
         submittedBy: adminUid,
         submittedByName: 'ZeroUp Admin',
         story: story || '',

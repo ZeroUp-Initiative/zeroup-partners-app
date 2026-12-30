@@ -1,7 +1,6 @@
 'use client'
 import { useEffect } from "react"
 import { AuthProvider } from "@/contexts/auth-context"
-import { PageTransition } from "@/components/page-transition"
 import { Toaster } from "react-hot-toast"
 import toast from "react-hot-toast"
 import { onForegroundMessage } from "@/lib/push-notifications"
@@ -46,7 +45,6 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthProvider>
-      <PageTransition>
         {children}
         <Toaster
           position="bottom-right"
@@ -54,7 +52,6 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
             duration: 5000,
           }}
         />
-      </PageTransition>
     </AuthProvider>
   )
 }

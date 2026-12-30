@@ -11,6 +11,10 @@
   // The old workers.dev address stays on: ZeroUp Finance and links in past emails use it.
   "workers_dev": true,
   "routes": [{ "pattern": "partners.zeroupinitiative.org", "custom_domain": true }],
+  // Proofs of payment and school photos. Private: no public address.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "zeroup-partners-files" }],
+  // Forms anyone can send without an account: 8 a minute from one place.
+  "ratelimits": [{ "name": "FORMS", "namespace_id": "4107", "simple": { "limit": 8, "period": 60 } }],
   "observability": {
     "enabled": true
   },

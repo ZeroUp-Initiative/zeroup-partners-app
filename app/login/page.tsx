@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Eye, EyeOff, ArrowLeft, TriangleAlert } from "lucide-react"
 import Link from "next/link"
-import Image from "next/image"
 
 function FullPageLoader() {
   return (
@@ -98,17 +97,10 @@ export default function LoginPage() {
 
         {/* Logo + brand */}
         <div className="flex flex-col items-center gap-3 mb-8">
-          <div className="relative w-14 h-14 rounded-2xl overflow-hidden">
-            <Image
-              src="/images/zeroup-partners-logo-light-mode.png"
-              alt="ZeroUp Partners"
-              fill
-              className="object-contain"
-            />
-          </div>
+          <img src="/images/site/logo.png" alt="ZeroUp Initiative" className="h-10 w-auto" />
           <div className="text-center">
             <h1 className="font-display text-xl font-bold text-editorial-navy tracking-tight">ZeroUp Partners</h1>
-            <p className="text-sm text-editorial-muted">Partners Hub</p>
+            <p className="text-sm text-editorial-muted">People. Partnerships. Possibilities.</p>
           </div>
         </div>
 
@@ -181,7 +173,7 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full h-11 text-base font-semibold rounded-full bg-editorial-navy hover:bg-editorial-navy-deep text-editorial-cream border-0 transition-colors"
+              className="w-full h-11 text-base font-semibold rounded-md bg-editorial-navy hover:bg-editorial-navy-deep text-editorial-cream border-0 transition-colors"
             >
               {isLoading ? "Signing in…" : "Sign in"}
             </Button>

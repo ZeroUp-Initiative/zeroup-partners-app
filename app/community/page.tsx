@@ -241,16 +241,10 @@ function CommunityContent() {
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
-        <div className="mb-6">
-          <Link href="/dashboard" className="inline-flex items-center min-h-[44px] py-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
-          </Link>
-        </div>
         <div className="space-y-8">
           {/* Header */}
           <div className="space-y-2">
-            <h2 className="text-3xl font-bold text-balance">Partner Community</h2>
+            <h2 className="font-display text-4xl font-extrabold">Community</h2>
             <p className="text-muted-foreground">
               Connect with other partners, celebrate achievements, and see who's making the biggest impact.
             </p>

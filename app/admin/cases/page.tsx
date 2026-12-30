@@ -20,6 +20,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Loader2, CheckCircle, XCircle, HelpCircle, Search, ExternalLink, Rocket, Camera } from "lucide-react"
 import { NotificationHelpers } from "@/lib/notifications"
 import { ConvertCaseModal } from "@/components/cases/convert-case-modal"
+import { PrivateFile } from "@/components/admin/private-file"
+import { LetterPanel } from "@/components/admin/letter-panel"
 import type { EducationCase, CaseStatus } from "@/lib/types"
 
 const STATUS_LABEL: Record<CaseStatus, string> = {
@@ -41,6 +43,7 @@ function AdminCasesPage() {
   const [filter, setFilter] = useState<'all' | CaseStatus>('submitted')
   const [searchQuery, setSearchQuery] = useState("")
   const [convertCase, setConvertCase] = useState<EducationCase | null>(null)
+  const [letterId, setLetterId] = useState<string | null>(null)
   const [outcomeCase, setOutcomeCase] = useState<EducationCase | null>(null)
   const [isPublishingOutcome, setIsPublishingOutcome] = useState(false)
 
@@ -54,12 +57,21 @@ function AdminCasesPage() {
     return () => unsubscribe()
   }, [])
 
+  // A notification can open one school's case directly.
+  useEffect(() => { setLetterId(new URLSearchParams(window.location.search).get('open')) }, [])
+
+  // A school that wrote without an account is reached at the address it left.
+  async function schoolOf(c: EducationCase): Promise<Record<string, any> | null> {
+    if (c.source === 'letter') return { email: c.contactEmail, schoolContactName: c.schoolContactName }
+    const snap = await getDoc(doc(db, 'users', c.schoolId))
+    return snap.exists() ? snap.data() : null
+  }
+
   async function notifyAndEmail(type: 'case_needs_info' | 'case_verified' | 'case_rejected', c: EducationCase, extraNotes: string) {
     try {
       // users/{uid} is publicly readable, so a direct client read is enough
       // to resolve the school's contact email/name for the notification.
-      const schoolSnap = await getDoc(doc(db, 'users', c.schoolId))
-      const school = schoolSnap.exists() ? schoolSnap.data() : null
+      const school = await schoolOf(c)
       const to = school?.email
       if (to) {
         await authedFetch('/api/email', {
@@ -120,8 +132,7 @@ function AdminCasesPage() {
     if (convertCase) {
       await NotificationHelpers.caseConvertedToProject(convertCase.schoolId, convertCase.title)
       try {
-        const schoolSnap = await getDoc(doc(db, 'users', convertCase.schoolId))
-        const school = schoolSnap.exists() ? schoolSnap.data() : null
+        const school = await schoolOf(convertCase)
         if (school?.email) {
           authedFetch('/api/email', {
             method: 'POST',
@@ -157,8 +168,7 @@ function AdminCasesPage() {
       if (!res.ok) throw new Error(data.error || 'Failed to publish outcome.')
 
       await NotificationHelpers.caseOutcomePublished(outcomeCase.schoolId, outcomeCase.title)
-      const schoolSnap = await getDoc(doc(db, 'users', outcomeCase.schoolId))
-      const school = schoolSnap.exists() ? schoolSnap.data() : null
+      const school = await schoolOf(outcomeCase)
       if (school?.email) {
         authedFetch('/api/email', {
           method: 'POST',
@@ -200,8 +210,8 @@ function AdminCasesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold">Education Cases</h1>
-        <p className="text-sm sm:text-base text-muted-foreground">Review, verify, and publish cases submitted by partner schools.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold">School cases</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">Review, verify, and publish cases sent in by schools.</p>
       </div>
 
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -248,7 +258,7 @@ function AdminCasesPage() {
                     <TableCell className="font-medium">{c.title}</TableCell>
                     <TableCell>{c.schoolName}</TableCell>
                     <TableCell className="capitalize">{c.caseType?.replace('_', ' ')}</TableCell>
-                    <TableCell>₦{c.estimatedCost?.toLocaleString()}</TableCell>
+                    <TableCell>{c.estimatedCost ? `₦${c.estimatedCost.toLocaleString()}` : 'Not yet'}</TableCell>
                     <TableCell>
                       <Badge variant={
                         c.status === 'published' || c.status === 'closed' ? 'default' :
@@ -258,10 +268,11 @@ function AdminCasesPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="flex gap-2">
+                      {c.source === 'letter' && <Button size="sm" variant={c.isPrivate ? 'destructive' : 'outline'} onClick={() => setLetterId(c.id)}>{c.isPrivate ? 'Open now, private' : 'Letter'}</Button>}
                       {(c.status === 'submitted' || c.status === 'needs_info') && (
                         <Button variant="outline" size="sm" onClick={() => { setSelected(c); setNotes(c.verificationNotes || "") }}>Review</Button>
                       )}
-                      {c.status === 'verified' && (
+                      {c.status === 'verified' && !c.isPrivate && (
                         <Button size="sm" onClick={() => setConvertCase(c)}>
                           <Rocket className="w-3.5 h-3.5 mr-1" /> Convert to Project
                         </Button>
@@ -325,7 +336,7 @@ function AdminCasesPage() {
                 <div>
                   <Label className="text-sm font-medium">Photos</Label>
                   <div className="flex gap-2 flex-wrap mt-1">
-                    {selected.photos.map((p, i) => <img key={i} src={p} alt="" className="h-20 w-20 object-cover rounded border" />)}
+                    {selected.photos.map((p, i) => <PrivateFile key={i} src={p} alt="" className="h-20 w-20 object-cover rounded border" />)}
                   </div>
                 </div>
               )}
@@ -365,6 +376,7 @@ function AdminCasesPage() {
         </DialogContent>
       </Dialog>
 
+      <LetterPanel c={cases.find((c) => c.id === letterId) ?? null} onClose={() => setLetterId(null)} />
       <ConvertCaseModal educationCase={convertCase} onOpenChange={(o) => !o && setConvertCase(null)} onConverted={handleConverted} />
 
       {/* Review Outcome Dialog */}

@@ -6,8 +6,6 @@ import { useAuth } from '@/contexts/auth-context'
 import ProtectedRoute from '@/components/auth/protected-route'
 import Header from '@/components/layout/header'
 import { authedFetch } from '@/lib/authed-fetch'
-import { uploadImage, validateImageFile } from '@/lib/image-upload'
-import { PROJECT_CATEGORIES } from '@/lib/organizations'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -15,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Loader2, MessageSquarePlus, Plus } from 'lucide-react'
+import { Loader2, MessageSquarePlus } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 interface Data {
@@ -23,8 +21,6 @@ interface Data {
   proposals: { id: string; title: string; fundingGoal: number; status: string; notes: string; projectId: string | null; createdAt: string | null }[]
   projects: { id: string; title: string; fundingGoal: number; currentFunding: number; status: string }[]
 }
-
-const EMPTY = { title: '', description: '', story: '', fundingGoal: '', category: PROJECT_CATEGORIES[0], location: '', dueDate: '' }
 
 const STATUS: Record<string, { label: string; className: string }> = {
   submitted: { label: 'In review', className: 'bg-amber-500/10 text-amber-700 dark:text-amber-400' },
@@ -36,9 +32,6 @@ function OrganizationDashboard() {
   const { user } = useAuth()
   const [data, setData] = useState<Data | null>(null)
   const [loadError, setLoadError] = useState('')
-  const [formOpen, setFormOpen] = useState(false)
-  const [form, setForm] = useState(EMPTY)
-  const [image, setImage] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [updateFor, setUpdateFor] = useState<{ id: string; title: string } | null>(null)
@@ -57,38 +50,6 @@ function OrganizationDashboard() {
   }, [])
 
   useEffect(() => { if (user?.uid) load() }, [user?.uid, load])
-
-  const set = (k: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }))
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setBusy(true)
-    setError('')
-    try {
-      let imageUrl = ''
-      if (image) {
-        const v = validateImageFile(image, 10)
-        if (!v.valid) throw new Error(v.error || 'That image can’t be used.')
-        imageUrl = await uploadImage(image)
-      }
-      const res = await authedFetch('/api/organizations/proposals', {
-        method: 'POST',
-        body: JSON.stringify({ ...form, fundingGoal: Number(form.fundingGoal), imageUrl }),
-      })
-      const json = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(json.error || 'Your project was not submitted. Try again.')
-      toast.success('Submitted. ZeroUp will review it and email you.')
-      setFormOpen(false)
-      setForm(EMPTY)
-      setImage(null)
-      load()
-    } catch (err: any) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   const postUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -128,9 +89,8 @@ function OrganizationDashboard() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h1 className="break-words text-2xl font-bold sm:text-3xl">{data.organization.name}</h1>
-                <p className="mt-1 text-sm text-muted-foreground">Submit projects for partners to support, and tell them how it&apos;s going.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Tell partners how your projects are going. ZeroUp sets up each new project, so talk to us when you have one.</p>
               </div>
-              <Button onClick={() => { setError(''); setFormOpen(true) }} className="min-h-[44px] w-full sm:w-auto"><Plus className="mr-2 h-4 w-4" /> Submit a project</Button>
             </div>
 
             <section className="space-y-3">
@@ -158,7 +118,7 @@ function OrganizationDashboard() {
             <section className="space-y-3">
               <h2 className="text-lg font-semibold">Submissions</h2>
               {data.proposals.length === 0 ? (
-                <p className="text-sm text-muted-foreground">You haven&apos;t submitted a project yet.</p>
+                <p className="text-sm text-muted-foreground">Nothing here yet.</p>
               ) : (
                 <ul className="divide-y rounded-xl border bg-card">
                   {data.proposals.map((p) => (
@@ -177,37 +137,6 @@ function OrganizationDashboard() {
           </>
         )}
       </main>
-
-      <Dialog open={formOpen} onOpenChange={(o) => !busy && setFormOpen(o)}>
-        <DialogContent className="max-h-[92dvh] max-w-xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Submit a project</DialogTitle>
-            <DialogDescription>ZeroUp reviews every project before partners can see it. The funding goal can&apos;t be changed after approval.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={submit} className="space-y-4">
-            <div className="space-y-1.5"><Label htmlFor="op-title">Title</Label><Input id="op-title" value={form.title} onChange={set('title')} maxLength={120} required /></div>
-            <div className="space-y-1.5"><Label htmlFor="op-desc">Short summary</Label><Textarea id="op-desc" rows={2} value={form.description} onChange={set('description')} maxLength={400} required /></div>
-            <div className="space-y-1.5"><Label htmlFor="op-story">Full story</Label><Textarea id="op-story" rows={6} value={form.story} onChange={set('story')} maxLength={8000} required placeholder="What's the need, what will you do, and who benefits?" /></div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5"><Label htmlFor="op-goal">Funding goal (₦)</Label><Input id="op-goal" type="number" inputMode="numeric" min={1000} value={form.fundingGoal} onChange={set('fundingGoal')} required /></div>
-              <div className="space-y-1.5">
-                <Label htmlFor="op-cat">Category</Label>
-                <select id="op-cat" value={form.category} onChange={set('category')} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm">
-                  {PROJECT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div className="space-y-1.5"><Label htmlFor="op-loc">Location (optional)</Label><Input id="op-loc" value={form.location} onChange={set('location')} maxLength={120} /></div>
-              <div className="space-y-1.5"><Label htmlFor="op-due">End date (optional)</Label><Input id="op-due" type="date" value={form.dueDate} onChange={set('dueDate')} /></div>
-            </div>
-            <div className="space-y-1.5"><Label htmlFor="op-img">Cover image (optional)</Label><Input id="op-img" type="file" accept="image/*" onChange={(e) => setImage(e.target.files?.[0] || null)} /></div>
-            {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-            <DialogFooter className="gap-2">
-              <Button type="button" variant="outline" onClick={() => setFormOpen(false)} disabled={busy} className="min-h-[44px]">Cancel</Button>
-              <Button type="submit" disabled={busy} className="min-h-[44px]">{busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting</> : 'Submit for review'}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={updateFor !== null} onOpenChange={(o) => !o && !busy && setUpdateFor(null)}>
         <DialogContent className="max-w-md">

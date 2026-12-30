@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { collection, onSnapshot, query, orderBy, where } from "firebase/firestore"
 import { db } from "@/lib/firebase/client"
+import Header from '@/components/layout/header'
 import ProtectedRoute from "@/components/auth/protected-route"
 import { useAuth } from "@/contexts/auth-context"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -11,7 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Eye, ArrowLeft, Search } from "lucide-react"
+import { Eye, Search } from "lucide-react"
 import Link from "next/link"
 
 interface Transaction {
@@ -88,18 +89,12 @@ function TransactionHistoryPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Header title="My gifts" subtitle="Everything you have given" />
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
-          <div className="mb-6">
-            <Link href="/dashboard" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary transition-colors">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Dashboard
-            </Link>
-          </div>
-
           <div className="mb-8">
-            <h1 className="text-3xl font-bold">Transaction History</h1>
-            <p className="text-muted-foreground">View all your transactions including pending, approved, and declined.</p>
+            <h1 className="font-display text-4xl font-extrabold">My gifts</h1>
+            <p className="text-muted-foreground">Everything you have given, and where each one is.</p>
           </div>
 
           {/* Search Bar */}
@@ -151,8 +146,8 @@ function TransactionHistoryPage() {
           {/* Transactions Table */}
           <Card>
             <CardHeader>
-              <CardTitle>All Transactions</CardTitle>
-              <CardDescription>Your complete transaction history</CardDescription>
+              <CardTitle>All your gifts</CardTitle>
+              <CardDescription>Newest first</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               {isLoading ? (

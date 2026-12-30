@@ -29,6 +29,11 @@ export class AuthRest {
   async verifyIdToken(token: string): Promise<DecodedIdToken> {
     const projectId = getServiceAccountProjectId()
     if (!projectId) throw new Error('Firebase project ID not configured.')
+    // The local test sign-in issues unsigned tokens. Never true in a real build.
+    if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_TEST_DB) {
+      const t = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()) as Record<string, unknown>
+      return { ...t, uid: String(t.sub) }
+    }
     const { payload } = await jwtVerify(token, getJWKS(), {
       issuer: `https://securetoken.google.com/${projectId}`,
       audience: projectId,

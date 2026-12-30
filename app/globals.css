@@ -2,14 +2,20 @@
 @import "tw-animate-css";
 
 :root {
-  /* Editorial redesign palette — now the app-wide system (see below). */
-  --editorial-cream: #f4f0e5;
-  --editorial-cream-soft: #faf8f2;
-  --editorial-navy: #1b2540;
-  --editorial-navy-deep: #131b33;
-  --editorial-ink: #3d3b34;
-  --editorial-muted: #7a776c;
-  --editorial-border: #e4ddcb;
+  /* The palette comes from ZeroUp's classroom photographs: wall yellow, poster
+     turquoise, chalkboard navy, and beret maroon for partnering only. */
+  --wall: #f6c650;
+  --wall-soft: #fbdc8b;
+  --poster: #8fe0db;
+  --poster-soft: #c9f1ee;
+  --beret: #a3173c;
+  --editorial-cream: #f3f7f8;
+  --editorial-cream-soft: #e9f1f3;
+  --editorial-navy: #0d2b3a;
+  --editorial-navy-deep: #081f2b;
+  --editorial-ink: #0d2b3a;
+  --editorial-muted: #41586a;
+  --editorial-border: #cfd9de;
 
   --background: var(--editorial-cream);
   --foreground: var(--editorial-ink);
@@ -130,13 +136,17 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Configure Font Family */
-  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui,
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui,
     sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji";
   --font-script: var(--font-caveat), cursive;
-  --font-display: var(--font-playfair), Georgia, serif;
+  --font-display: var(--font-darker), ui-sans-serif, sans-serif;
 
-  /* Editorial redesign palette utilities (bg-editorial-navy, text-editorial-ink, etc.) */
+  --color-wall: var(--wall);
+  --color-wall-soft: var(--wall-soft);
+  --color-poster: var(--poster);
+  --color-poster-soft: var(--poster-soft);
+  --color-beret: var(--beret);
   --color-editorial-cream: var(--editorial-cream);
   --color-editorial-cream-soft: var(--editorial-cream-soft);
   --color-editorial-navy: var(--editorial-navy);

@@ -1,6 +1,6 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore, initializeFirestore } from "firebase/firestore";
+import { connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectFirestoreEmulator, getFirestore, initializeFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
@@ -41,6 +41,12 @@ if (isBrowser) {
   }
   
   storage = getStorage(app);
+
+  if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_TEST_DB && !(globalThis as any).__testDb) {
+    (globalThis as any).__testDb = true;
+    connectFirestoreEmulator(db, '127.0.0.1', 8088);
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  }
 }
 // Export services with null checks
 export { auth, db, storage };

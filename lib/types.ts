@@ -139,6 +139,8 @@ export interface Project {
   contactEmail?: string
   contactPhone?: string
   organizationName?: string
+  /** How it looks on the home page. Set in Admin > Home page. */
+  poster?: import('./fill').Poster
   submittedBy?: string
   submittedByName?: string
   submittedByEmail?: string
@@ -234,6 +236,19 @@ export interface EducationCase {
   outcomeNote?: string
   outcomePhotos?: string[]
   outcomeSubmittedAt?: any
+  // A school that wrote to us from the home page, without an account (source === "letter")
+  source?: "letter"
+  about?: string
+  ask?: string
+  state?: string
+  schoolContactName?: string
+  contactEmail?: string | null
+  contactPhone?: string | null
+  share?: "yes" | "anon" | "no"
+  /** A child's safety. Never shown publicly, whatever `share` says. */
+  isPrivate?: boolean
+  letter?: { title: string; who: string; say: string; ask: string; state: "asked" | "approved" | "changes" } | null
+  messages?: { from: "school" | "zeroup"; text: string; at: any }[]
   createdAt: any
   updatedAt?: any
   reviewedAt?: any

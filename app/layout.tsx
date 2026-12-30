@@ -1,50 +1,29 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Plus_Jakarta_Sans, Caveat, Playfair_Display } from "next/font/google"
+import { Hanken_Grotesk, Caveat, Darker_Grotesque } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Suspense } from "react"
-import dynamic from "next/dynamic"
+import { Providers } from "@/components/providers"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 
-// Dynamic import for AppProviders to reduce initial bundle
-const AppProviders = dynamic(
-  () => import("@/components/app-providers").then((mod) => mod.AppProviders),
-  { ssr: false }
-)
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-plus-jakarta-sans",
-  display: "swap",
-  preload: true,
-})
-
-const caveat = Caveat({
-  subsets: ["latin"],
-  variable: "--font-caveat",
-  display: "swap",
-  preload: false,
-})
-
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  display: "swap",
-  preload: false,
-})
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" })
+const darker = Darker_Grotesque({ subsets: ["latin"], weight: ["700", "800", "900"], variable: "--font-darker", display: "swap" })
+const caveat = Caveat({ subsets: ["latin"], weight: ["600"], variable: "--font-caveat", display: "swap", preload: false })
+const fonts = `${hanken.variable} ${darker.variable} ${caveat.variable}`
 
 // Separate viewport export for themeColor (Next.js 14+)
 export const viewport: Viewport = {
-  themeColor: "#6366f1",
+  themeColor: "#f6c650",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
 }
 
 export const metadata: Metadata = {
-  title: "Partners Hub | ZeroUp Initiative",
-  description: "Empowering partners to track contributions and drive impact through the ZeroUp Initiative",
+  metadataBase: new URL("https://partners.zeroupinitiative.org"),
+  title: "ZeroUp Partners | Stand behind a classroom",
+  description: "Good ideas for African schools stall for want of someone behind them. Partner with ZeroUp in three short steps, with no account.",
   keywords: "partners, contributions, impact tracking, social change, ZeroUp Initiative, Bridge AI, community",
   authors: [{ name: "ZeroUp Initiative" }],
   creator: "ZeroUp Initiative",
@@ -59,17 +38,18 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: "Partners Hub | ZeroUp Initiative",
-    description: "Join our community of dedicated partners tracking contributions and creating lasting impact",
-    url: "https://partners-hub.vercel.app",
-    siteName: "Partners Hub",
+    title: "Stand behind a classroom",
+    description: "Partner with ZeroUp in three short steps, with no account.",
+    url: "https://partners.zeroupinitiative.org",
+    siteName: "ZeroUp Partners",
+    images: ["/images/site/poster.jpg"],
     type: "website",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Partners Hub",
-    description: "Empowering partners to track contributions and drive meaningful change",
+    title: "Stand behind a classroom",
+    description: "Partner with ZeroUp in three short steps, with no account.",
     creator: "@ZeroUpInitiative",
   },
   robots: {
@@ -92,21 +72,21 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${plusJakartaSans.variable} ${caveat.variable} ${playfairDisplay.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${fonts} antialiased`}>
       <head>
         <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-192x192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="ZeroUp Partners" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="msapplication-TileColor" content="#6366f1" />
+        <meta name="msapplication-TileColor" content="#f6c650" />
         <meta name="msapplication-tap-highlight" content="no" />
       </head>
-      <body className={`font-sans ${plusJakartaSans.variable} ${caveat.variable} ${playfairDisplay.variable} antialiased`}>
+      <body className={`font-sans ${fonts} antialiased`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange={false}>
-          <AppProviders>
+          <Providers>
             <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
-          </AppProviders>
+          </Providers>
         </ThemeProvider>
         <Analytics />
         <script

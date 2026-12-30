@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Loader2, CheckCircle, XCircle, Eye, ChevronLeft, ChevronRight, Search, Download } from "lucide-react"
 import { NotificationHelpers } from "@/lib/notifications"
+import { PrivateFile } from "@/components/admin/private-file"
 import type { ProjectBudgetPhase } from "@/lib/types"
 
 const UNALLOCATED = "__unallocated__"
@@ -38,6 +39,9 @@ interface Transaction {
   description?: string;
   adminDescription?: string;
   isSoloSponsor?: boolean;
+  guest?: boolean;
+  userPhone?: string;
+  often?: string;
 }
 
 function AdminTransactionsPage() {
@@ -75,6 +79,9 @@ function AdminTransactionsPage() {
           description: data.description,
           adminDescription: data.adminDescription,
           isSoloSponsor: data.isSoloSponsor || false,
+          guest: data.guest || false,
+          userPhone: data.userPhone || undefined,
+          often: data.often,
         });
       });
       setTransactions(transactionsData);
@@ -131,7 +138,8 @@ function AdminTransactionsPage() {
   ) {
     const to = await resolveContributorEmail(transaction);
     if (!to) {
-      toast.error("Status updated, but no email was found for this contributor — they weren't notified by email.");
+      if (transaction.guest) toast(`Saved. They left a phone number, so tell them yourself: ${transaction.userPhone}`, { duration: 12000 });
+      else toast.error("Status updated, but no email was found for this contributor — they weren't notified by email.");
       return;
     }
     try {
@@ -425,8 +433,8 @@ function AdminTransactionsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">Manage Transactions</h1>
-          <p className="text-sm sm:text-base text-muted-foreground">Review and approve or decline contribution transactions.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold">Gifts</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">Check each proof against the bank account, then approve or decline it.</p>
         </div>
         {filteredTransactions.length > 0 && (
           <Button variant="outline" onClick={exportToCSV} className="w-full sm:w-auto">
@@ -636,11 +644,7 @@ function AdminTransactionsPage() {
                 <div>
                   <Label className="text-sm font-medium">Receipt</Label>
                   <div className="mt-1">
-                    <img 
-                      src={selectedTransaction.receiptUrl} 
-                      alt="Receipt"
-                      className="max-w-full h-48 object-contain border rounded"
-                    />
+                    <PrivateFile src={selectedTransaction.receiptUrl} alt="Receipt" className="max-w-full h-48 object-contain border rounded" />
                   </div>
                 </div>
               )}
@@ -726,11 +730,7 @@ function AdminTransactionsPage() {
           </DialogHeader>
           {selectedReceipt && (
             <div className="mt-4">
-              <img 
-                src={selectedReceipt} 
-                alt="Payment Receipt"
-                className="w-full h-auto max-h-96 object-contain border rounded"
-              />
+              <PrivateFile src={selectedReceipt} alt="Payment Receipt" className="w-full h-auto max-h-96 object-contain border rounded" />
             </div>
           )}
         </DialogContent>

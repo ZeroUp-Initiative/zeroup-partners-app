@@ -41,8 +41,8 @@ export async function GET() {
       const p = d.data() as Record<string, any>
       contributions.push({
         id: d.id,
-        userId: p.userId || null,
-        userFullName: p.userFullName || '',
+        userId: p.hideName ? null : p.userId || null,
+        userFullName: p.hideName ? 'A partner' : p.userFullName || '',
         amount: Number(p.amount) || 0,
         projectId: p.projectId || 'general',
         projectTitle: p.projectTitle || '',

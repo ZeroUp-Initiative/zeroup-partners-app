@@ -16,6 +16,7 @@ import { getServiceAccountAccessToken, getServiceAccountProjectId } from './sa-t
 
 function base(): string {
   const id = getServiceAccountProjectId()
+  if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_TEST_DB) return `http://127.0.0.1:8088/v1/projects/${id}/databases/(default)/documents`
   return `https://firestore.googleapis.com/v1/projects/${id}/databases/(default)/documents`
 }
 

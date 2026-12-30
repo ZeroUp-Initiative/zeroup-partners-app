@@ -28,6 +28,7 @@ export function giftForFinance(id: string, p: Record<string, any>) {
     user: String(p.userId || 'unknown'),
     name: String(p.userFullName || `${p.userFirstName || ''} ${p.userLastName || ''}`.trim() || 'A partner').slice(0, 200),
     email: p.userEmail ? String(p.userEmail).slice(0, 200) : null,
+    kind: p.kind === 'organisation' ? ('organisation' as const) : ('person' as const),
     amount: Number(p.amount) || 0,
     project: String(p.projectId || 'general'),
     title: p.projectTitle ? String(p.projectTitle).trim().slice(0, 200) : null,

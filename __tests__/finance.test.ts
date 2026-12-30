@@ -17,7 +17,7 @@ describe('ZeroUp Finance connection', () => {
   })
   it('sends only what the books need', () => {
     const g = giftForFinance('p1', { userId: 'u1', userFullName: 'Sample Person', userEmail: 's@example.org', amount: 5000, status: 'approved', proofURL: 'https://secret', message: 'hi', adminDescription: 'x', processedAt: new Date('2026-12-01T10:00:00Z'), createdAt: new Date('2026-11-30T10:00:00Z') })
-    expect(g).toEqual({ id: 'p1', user: 'u1', name: 'Sample Person', email: 's@example.org', amount: 5000, project: 'general', title: null, date: '2026-11-30T10:00:00.000Z', approved_at: '2026-12-01T10:00:00.000Z', status: 'approved' })
+    expect(g).toEqual({ id: 'p1', user: 'u1', name: 'Sample Person', email: 's@example.org', kind: 'person', amount: 5000, project: 'general', title: null, date: '2026-11-30T10:00:00.000Z', approved_at: '2026-12-01T10:00:00.000Z', status: 'approved' })
     expect(giftForFinance('p2', { status: 'declined' }).status).toBe('gone')
   })
 })

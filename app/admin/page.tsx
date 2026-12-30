@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import Link from "next/link"
+import { PrivateFile } from "@/components/admin/private-file"
 import { DollarSign, Activity, FolderOpen, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react"
 
 function AdminDashboard() {
@@ -302,12 +303,7 @@ function AdminDashboard() {
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
                 {viewingProof && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img 
-                    src={viewingProof} 
-                    alt="Proof of Payment" 
-                    className="max-w-full max-h-[85vh] object-contain rounded-md shadow-2xl"
-                  />
+                  <PrivateFile src={viewingProof} alt="Proof of Payment" className="max-w-full max-h-[75vh] object-contain rounded-md" />
                 )}
              </div>
         </DialogContent>

@@ -65,8 +65,8 @@ function fontFamily(cssVar: string, fallback: string) {
 
 async function loadFonts(): Promise<Fonts> {
   const fonts = {
-    display: fontFamily("--font-playfair", "Georgia, serif"),
-    sans: fontFamily("--font-plus-jakarta-sans", "system-ui, sans-serif"),
+    display: fontFamily("--font-darker", "system-ui, sans-serif"),
+    sans: fontFamily("--font-hanken", "system-ui, sans-serif"),
     hand: fontFamily("--font-caveat", "cursive"),
   }
   try {
